@@ -75,7 +75,7 @@ export function AdminOrders() {
                                 </div>
                                 <div className={classes.side}>
                                     <Text data-num fw={600} size="sm">
-                                        {fmtMoney(o.paid, 2)}
+                                        {fmtMoney(o.paid)}
                                     </Text>
                                     <OrderStatusPill size="sm" status={o.status} />
                                 </div>

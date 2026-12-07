@@ -1,0 +1,38 @@
+.row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 16px;
+}
+.block {
+    display: block;
+    width: 100%;
+    padding: 16px;
+}
+.row + .row,
+.block + .block {
+    border-top: 1px solid var(--app-border);
+}
+.row[data-tappable]:active,
+.block[data-tappable]:active {
+    background: var(--app-fill);
+}
+.icon {
+    display: flex;
+    color: var(--mantine-color-dimmed);
+}
+.text {
+    flex: 1;
+    min-width: 0;
+}
+.value {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+.chevron {
+    flex-shrink: 0;
+    margin-right: -4px;
+    color: var(--app-text-faint);
+}

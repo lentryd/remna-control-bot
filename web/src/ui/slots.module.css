@@ -1,0 +1,11 @@
+/* takes the text colour around it */
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+}
+
+.dot[data-taken] {
+    background: currentColor;
+}

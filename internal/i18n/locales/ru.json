@@ -112,6 +112,7 @@
   "term.months_days": "%d мес. %d дн.",
   "title.topup": "Пополнение баланса",
   "title.renew": "Продление «%s» · %s",
+  "title.renew_on": "Продление «%s» на тарифе «%s» · %s",
   "title.subscribe": "Новая подписка «%s» · %s",
   "title.addon": "%s «%s» к «%s» · %s",
   "title.change_tariff": "Смена тарифа «%s» → «%s»",

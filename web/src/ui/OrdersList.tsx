@@ -6,10 +6,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { fmtDate, fmtMoney } from '@shared/format'
-import { SectionCard } from '@shared/ui/section-card'
 import { cancelOrder, requestReceipt, useOrders } from '../api'
 import { openExternal, tg } from '../telegram'
 import type { Order } from '../types'
+import { RowBlock, RowGroup } from './Rows'
 
 const colors: Record<Order['status'], string> = {
     new: 'gray',
@@ -49,11 +49,10 @@ export function OrdersList({ heading = true }: { heading?: boolean }) {
     }
     if (list.length === 0) return null
     return (
-        <Stack gap="xs">
-            {heading && <Text fw={600}>{t('orders.title')}</Text>}
-            <SectionCard.Root gap="sm">
-                {list.map((o) => (
-                    <Stack gap={4} key={o.id}>
+        <RowGroup title={heading ? t('orders.title') : undefined}>
+            {list.map((o) => (
+                <RowBlock key={o.id}>
+                    <Stack gap={4}>
                         <Group justify="space-between" wrap="nowrap">
                             <Stack gap={0} style={{ minWidth: 0 }}>
                                 <Text size="sm" truncate="end">{o.title}</Text>
@@ -61,7 +60,7 @@ export function OrdersList({ heading = true }: { heading?: boolean }) {
                             </Stack>
                             <Stack align="flex-end" gap={2}>
                                 <Badge color={colors[o.status]} variant="light">{t(`orders.status.${o.status}`, { defaultValue: o.status })}</Badge>
-                                <Text fw={600} size="sm">{fmtMoney(o.paid, 2)}</Text>
+                                <Text fw={600} size="sm">{fmtMoney(o.paid)}</Text>
                             </Stack>
                         </Group>
                         {o.status === 'rejected' && o.reason && <Text c="dimmed" size="xs">{o.reason}</Text>}
@@ -79,8 +78,8 @@ export function OrdersList({ heading = true }: { heading?: boolean }) {
                             </Group>
                         )}
                     </Stack>
-                ))}
-            </SectionCard.Root>
-        </Stack>
+                </RowBlock>
+            ))}
+        </RowGroup>
     )
 }

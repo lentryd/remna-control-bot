@@ -33,12 +33,11 @@ export function currencySymbol(): string {
     return part?.value || base
 }
 
-// fmtMoney with digits 0 drops the cents of whole amounts only: 120 → 120 ₽,
-// 119.8 → 119,80 ₽ (never a lone tenth digit).
-export function fmtMoney(v: number | null | undefined, digits: 0 | 2 = 0) {
+// Cents are shown only when there are some: 120 → 120 ₽, 119.8 → 119,80 ₽.
+export function fmtMoney(v: number | null | undefined) {
     if (v === null || v === undefined) return '—'
     const cents = Math.round(v * 100)
-    return (digits || cents % 100 !== 0 ? money2 : money0).format(cents / 100)
+    return (cents % 100 !== 0 ? money2 : money0).format(cents / 100).replace('-', '−')
 }
 
 const fmtNum = (v: number, digits = 2) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(v)

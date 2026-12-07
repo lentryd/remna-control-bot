@@ -110,6 +110,7 @@
   "term.months_days": "%d mo. %d d.",
   "title.topup": "Balance top-up",
   "title.renew": "Renewal of “%s” · %s",
+  "title.renew_on": "Renewal of “%s” on “%s” · %s",
   "title.subscribe": "New subscription “%s” · %s",
   "title.addon": "%s “%s” for “%s” · %s",
   "title.change_tariff": "Plan change “%s” → “%s”",

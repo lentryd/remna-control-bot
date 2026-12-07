@@ -10,6 +10,7 @@ import { StatStrip } from '@shared/ui/stat-strip'
 import { haptic, tg } from '../telegram'
 import type { Profile } from '../types'
 import { Empty } from '../ui/Empty'
+import { Row, RowGroup } from '../ui/Rows'
 import classes from './referrals.module.css'
 
 export function Referrals({ p }: { p: Profile }) {
@@ -22,7 +23,7 @@ export function Referrals({ p }: { p: Profile }) {
 
             <StatStrip
                 items={[
-                    { label: t('refs.earned'), value: fmtMoney(p.referrals_earned, 2), color: p.referrals_earned > 0 ? 'teal' : undefined },
+                    { label: t('refs.earned'), value: fmtMoney(p.referrals_earned), color: p.referrals_earned > 0 ? 'teal' : undefined },
                     { label: t('refs.friends'), value: p.referrals.length }
                 ]}
             />
@@ -63,21 +64,19 @@ export function Referrals({ p }: { p: Profile }) {
             {p.referrals.length === 0 ? (
                 <Empty hint={t('empty.refs_hint')} icon={<IconUsers />} title={t('empty.refs')} />
             ) : (
-                <Stack gap="xs">
-                    <Text fw={600}>{t('refs.friends')}</Text>
-                    <SectionCard.Root gap="sm">
-                        {p.referrals.map((r, i) => (
-                            <Group gap="sm" justify="space-between" key={i} wrap="nowrap">
-                                <Text c={r.active ? undefined : 'dimmed'} fw={500} truncate="end">
-                                    {r.name}
+                <RowGroup title={t('refs.friends')}>
+                    {p.referrals.map((r, i) => (
+                        <Row
+                            key={i}
+                            label={<Text c={r.active ? undefined : 'dimmed'} inherit truncate="end">{r.name}</Text>}
+                            value={
+                                <Text c={r.earned > 0 ? 'teal' : 'dimmed'} fw={600} inherit>
+                                    {r.earned > 0 ? `+${fmtMoney(r.earned)}` : '—'}
                                 </Text>
-                                <Text c={r.earned > 0 ? 'teal' : 'dimmed'} fw={600} style={{ whiteSpace: 'nowrap' }}>
-                                    {r.earned > 0 ? `+${fmtMoney(r.earned, 2)}` : '—'}
-                                </Text>
-                            </Group>
-                        ))}
-                    </SectionCard.Root>
-                </Stack>
+                            }
+                        />
+                    ))}
+                </RowGroup>
             )}
         </Stack>
     )

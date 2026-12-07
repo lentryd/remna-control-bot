@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 )
 
@@ -139,5 +140,30 @@ func TestQuoteTariffOldPanel(t *testing.T) {
 	}
 	if q.ExchangeDays != 0 || q.ExchangeExpireAt != nil || len(q.Addons) != 0 {
 		t.Fatalf("expected no exchange: %+v", q)
+	}
+}
+
+func TestDevices(t *testing.T) {
+	var seen []string
+	c := server(t, func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		seen = append(seen, r.Method+" "+r.URL.Path+" "+body["hwid"])
+		if r.Method == http.MethodGet {
+			_, _ = w.Write([]byte(`[{"hwid":"abc","os_version":"18.1","device_model":"iPhone","updated_at":"2026-12-01T10:00:00Z"}]`))
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
+	got, err := c.ListDevices(context.Background(), "subscription", 4)
+	if err != nil || len(got) != 1 || got[0].OSVersion != "18.1" || got[0].DeviceModel != "iPhone" || got[0].UpdatedAt.IsZero() {
+		t.Fatalf("list: %+v %v", got, err)
+	}
+	if err := c.DeleteDevice(context.Background(), "subscription", 4, "abc"); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"GET /api/v1/items/subscription/4/devices ", "POST /api/v1/items/subscription/4/devices/delete abc"}
+	if !slices.Equal(seen, want) {
+		t.Fatalf("seen: %q", seen)
 	}
 }

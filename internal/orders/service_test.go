@@ -275,3 +275,38 @@ func TestQuoteChangeTariffModes(t *testing.T) {
 		}
 	}
 }
+
+// A lapsed subscription comes back on another tariff in one renewal.
+func TestQuoteRenewOnAnotherTariff(t *testing.T) {
+	s, f, _, c := setup(t)
+	ctx := context.Background()
+	r := Request{Kind: KindRenew, ItemKind: "subscription", ItemID: 3, TariffID: 2, Months: 1}
+
+	// a panel that predates the feature ignores tariff_id and would renew the old plan
+	if _, err := s.Quote(ctx, c, r); !errors.Is(err, ErrBadRequest) {
+		t.Fatalf("old panel: %v", err)
+	}
+
+	f.Quotes["subscription:3:2"] = remnactl.ExtendQuote{CustomerID: 5, Amount: 500, TariffID: 2}
+	q, err := s.Quote(ctx, c, r)
+	en, ru := i18n.Default.For("en").Text(q.Title), i18n.Default.For("ru").Text(q.Title)
+	if err != nil || q.Price != 500 || en != "Renewal of “Дом” on “Про” · 1 mo." || ru != "Продление «Дом» на тарифе «Про» · 1 мес." {
+		t.Fatalf("%+v %v en=%q ru=%q", q, err, en, ru)
+	}
+
+	same := r
+	same.TariffID = 1 // the plan it already has: an ordinary renewal
+	if q, err = s.Quote(ctx, c, same); err != nil || q.Price != 300 || i18n.Default.For("en").Text(q.Title) != "Renewal of “Дом” · 1 mo." {
+		t.Fatalf("same tariff: %+v %v", q, err)
+	}
+
+	for name, bad := range map[string]Request{
+		"add-on item":   {Kind: KindRenew, ItemKind: "addon", ItemID: 8, TariffID: 2, Months: 1},
+		"add-on tariff": {Kind: KindRenew, ItemKind: "subscription", ItemID: 3, TariffID: 9, Months: 1},
+		"unknown":       {Kind: KindRenew, ItemKind: "subscription", ItemID: 3, TariffID: 99, Months: 1},
+	} {
+		if _, err := s.Quote(ctx, c, bad); !errors.Is(err, ErrBadRequest) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}

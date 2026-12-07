@@ -121,7 +121,7 @@ Environment variables hold only what the process needs to start. Everything else
 
 `APP_DOMAIN`, `REMNAWAVE_NETWORK`, `TRAEFIK_ENTRYPOINTS` and `TRAEFIK_CERTRESOLVER` are used only by `compose.yml`.
 
-**Remna Control token:** **Settings → API tokens → Telegram bot** preset (`customers:lookup`, `customers:get`, `customers:create`, `customers:update`, `customers:list`, `subscriptions:list`, `tariffs:list`, the payment scopes and `stats:settings`, which gives the base currency). A token issued before the preset gained the payment scopes and `stats:settings` must be re-issued; until then the bot uses the base currency set in the admin app, if any.
+**Remna Control token:** **Settings → API tokens → Telegram bot** preset (`customers:lookup`, `customers:get`, `customers:create`, `customers:update`, `customers:list`, `subscriptions:list`, `tariffs:list`, the payment scopes, `items:devices` and `items:delete_device`, and `stats:settings`, which gives the base currency). A token issued before the preset gained the payment scopes, the device scopes and `stats:settings` must be re-issued; until then the bot uses the base currency set in the admin app, if any, and the app shows only the device limit instead of the device list.
 
 ## Access modes
 

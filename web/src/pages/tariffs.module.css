@@ -10,10 +10,6 @@
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
 }
-.save {
-    flex-shrink: 0;
-    text-transform: none;
-}
 .includes {
     padding: 12px;
     border-radius: var(--mantine-radius-md);

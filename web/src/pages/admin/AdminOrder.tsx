@@ -117,9 +117,9 @@ export function AdminOrder() {
                     <Stack gap="xs">
                         <InfoFieldShared label={t('order.customer')} value={`${o.customer_name ?? ''} #${o.customer_id} · tg ${o.telegram_id}`.trim()} />
                         <InfoFieldShared label={t('order.method')} value={o.method} />
-                        <InfoFieldShared label={t('order.price')} value={o.from_balance > 0 ? t('order.priceWithBalance', { price: fmtMoney(o.price, 2), balance: fmtMoney(o.from_balance, 2) }) : fmtMoney(o.price, 2)} />
-                        <InfoFieldShared label={t('order.toPay')} value={<b data-num>{fmtMoney(o.to_pay, 2)}</b>} />
-                        <InfoFieldShared label={t('order.received')} value={o.received != null ? fmtMoney(o.received, 2) : null} />
+                        <InfoFieldShared label={t('order.price')} value={o.from_balance > 0 ? t('order.priceWithBalance', { price: fmtMoney(o.price), balance: fmtMoney(o.from_balance) }) : fmtMoney(o.price)} />
+                        <InfoFieldShared label={t('order.toPay')} value={<b data-num>{fmtMoney(o.to_pay)}</b>} />
+                        <InfoFieldShared label={t('order.received')} value={o.received != null ? fmtMoney(o.received) : null} />
                         {o.admin && <InfoFieldShared label={t('order.decidedByLabel')} value={o.admin} />}
                     </Stack>
                 </SectionCard.Section>

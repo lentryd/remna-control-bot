@@ -82,10 +82,12 @@ func New(d Deps) *fiber.App {
 	adm.Put("/settings/:section", s.adminPutSettings)
 	adm.Post("/settings/:section/test", s.adminTestSettings)
 
-	for _, p := range []string{"/me", "/tariffs", "/orders"} {
+	for _, p := range []string{"/me", "/tariffs", "/orders", "/subscriptions"} {
 		api.Use(p, s.customerAuth)
 	}
 	api.Get("/me", s.me)
+	api.Get("/subscriptions/:id/devices", s.listDevices)
+	api.Post("/subscriptions/:id/devices/delete", s.deleteDevice)
 	api.Get("/tariffs", s.tariffs)
 	api.Use("/orders", s.ordersOn)
 	api.Get("/orders", s.listOrders)

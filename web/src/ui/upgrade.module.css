@@ -1,0 +1,22 @@
+/* outranks the card's own border colour */
+.card.card {
+    border-color: var(--mantine-primary-color-filled);
+}
+
+.side {
+    flex: 1;
+    min-width: 0;
+}
+
+.arrow {
+    flex-shrink: 0;
+    color: var(--mantine-color-dimmed);
+}
+
+.slots {
+    color: var(--mantine-color-dimmed);
+}
+
+.side[data-next] .slots {
+    color: var(--mantine-primary-color-filled);
+}

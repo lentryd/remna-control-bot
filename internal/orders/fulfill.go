@@ -274,7 +274,7 @@ func (s *Service) fulfill(ctx context.Context, o *Order, d Decision) (Status, *t
 
 	if o.Kind == KindRenew {
 		if o.PanelPaymentID == 0 && amount > 0 {
-			res, err := pay([]remnactl.Allocation{{Kind: o.ItemKind, ID: o.ItemID, Months: o.Months, Days: o.Days, Amount: o.Price}})
+			res, err := pay([]remnactl.Allocation{{Kind: o.ItemKind, ID: o.ItemID, TariffID: o.TariffID, Months: o.Months, Days: o.Days, Amount: o.Price}})
 			if err != nil {
 				return "", nil, err
 			}
@@ -289,7 +289,7 @@ func (s *Service) fulfill(ctx context.Context, o *Order, d Decision) (Status, *t
 		}
 		// Paid from the balance, or a retry after the payment was recorded.
 		e, err := s.API.Extend(ctx, o.ItemKind, o.ItemID, remnactl.ExtendInput{
-			Months: o.Months, Days: o.Days, Amount: o.Price, AllowDebt: o.PanelPaymentID != 0,
+			TariffID: o.TariffID, Months: o.Months, Days: o.Days, Amount: o.Price, AllowDebt: o.PanelPaymentID != 0,
 		})
 		if err != nil {
 			return "", nil, err

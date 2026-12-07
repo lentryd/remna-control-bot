@@ -1,5 +1,5 @@
 import { Box, Group, Text, UnstyledButton } from '@mantine/core'
-import { IconHome, IconPackage, IconUsers, IconWallet } from '@tabler/icons-react'
+import { IconHome, IconUsers, IconWallet } from '@tabler/icons-react'
 import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
@@ -9,7 +9,6 @@ import classes from './app-shell.module.css'
 
 const tabs = [
     { to: '/', icon: IconHome, key: 'overview' },
-    { to: '/subscriptions', icon: IconPackage, key: 'subscriptions' },
     { to: '/balance', icon: IconWallet, key: 'balance' },
     { to: '/referrals', icon: IconUsers, key: 'referrals' }
 ] as const
@@ -18,7 +17,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     const { t } = useTranslation()
     const { pathname } = useLocation()
     const navigate = useNavigate()
-    const nested = pathname.split('/').filter(Boolean).length > 1 || pathname === '/tariffs'
+    const nested = pathname.split('/').filter(Boolean).length > 1 || pathname === '/tariffs' || pathname === '/subscriptions'
 
     useEffect(() => {
         if (!tg) return
@@ -34,7 +33,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         }
     }, [nested, navigate])
 
-    const active = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to))
+    // subscriptions are reached from home, so its tab stays lit there
+    const active = (to: string) => (to === '/' ? pathname === '/' || pathname.startsWith('/subscriptions') : pathname.startsWith(to))
     return (
         <>
             <Box className={classes.content}>{children}</Box>

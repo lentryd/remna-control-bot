@@ -1,6 +1,6 @@
 // AddonGroups — add-ons of a subscription in two groups: part of the tariff
-// and connected separately, each as a card with its own traffic and reset info.
-import { Button, Card, Group, Progress, Stack, Text } from '@mantine/core'
+// and connected separately, each with its own traffic and reset info.
+import { Button, Group, Progress, Stack, Text } from '@mantine/core'
 import { IconAlertTriangle, IconPlus } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -9,7 +9,8 @@ import { fmtBytes, fmtDate, fmtMoney } from '@shared/format'
 import { isExpired } from '../renew'
 import type { Addon, Tariff } from '../types'
 import { addonName } from './addonName'
-import { RemainingInfo, ResetInfo } from './ResetInfo'
+import { ResetInfo } from './ResetInfo'
+import { RowBlock, RowGroup } from './Rows'
 import { StateBadge } from './StateBadge'
 
 const pct = (used: number, limit: number) => (limit > 0 ? Math.min(100, (used / limit) * 100) : 0)
@@ -32,7 +33,7 @@ function AddonCard({ a, tariffs, subscriptionExpireAt }: { a: Addon; tariffs: Ta
     // a separate add-on that ends before the subscription stops working earlier than the rest
     const endsBefore = !a.included && !a.unlimited && ts(a.expire_at) < ts(subscriptionExpireAt)
     return (
-        <Card padding="md" radius="lg" withBorder>
+        <RowBlock>
             <Stack gap="xs">
                 <Group align="flex-start" justify="space-between" wrap="nowrap">
                     <Stack gap={2}>
@@ -48,7 +49,7 @@ function AddonCard({ a, tariffs, subscriptionExpireAt }: { a: Addon; tariffs: Ta
                 {endsBefore && (
                     <Group c="yellow" gap={6} wrap="nowrap">
                         <IconAlertTriangle size={14} />
-                        <Text c="yellow" size="xs">{t('addon_groups.ends_before', { date: fmtDate(a.expire_at) })}</Text>
+                        <Text c="yellow" size="xs">{t('addon_groups.ends_before')}</Text>
                     </Group>
                 )}
                 <Stack gap={6}>
@@ -61,14 +62,13 @@ function AddonCard({ a, tariffs, subscriptionExpireAt }: { a: Addon; tariffs: Ta
                 {!isExpired(a) && <ResetInfo expireAt={a.expire_at} limitBytes={a.limit_bytes} resetAt={a.reset_at} strategy={a.reset_strategy} variant="compact" />}
                 {!a.included && !a.unlimited && (
                     <>
-                        <RemainingInfo expireAt={a.expire_at} unlimited={a.unlimited} variant="compact" />
                         <Button onClick={() => navigate(`/checkout?kind=renew&item_kind=addon&item_id=${a.id}`)} radius="xl" size="sm" variant="light">
                             {t('addon_groups.renew')}
                         </Button>
                     </>
                 )}
             </Stack>
-        </Card>
+        </RowBlock>
     )
 }
 
@@ -88,12 +88,11 @@ export function AddonGroups({ addons, tariffs, subscriptionExpireAt }: AddonGrou
     return (
         <Stack gap="md">
             {groups.map((g) => (
-                <Stack gap="sm" key={g.key}>
-                    <Text fw={600}>{g.title}</Text>
+                <RowGroup key={g.key} title={g.title}>
                     {g.items.map((a) => (
                         <AddonCard a={a} key={a.id} subscriptionExpireAt={subscriptionExpireAt} tariffs={tariffs} />
                     ))}
-                </Stack>
+                </RowGroup>
             ))}
             <Button leftSection={<IconPlus size={18} />} onClick={() => navigate('/tariffs')} radius="xl" size="md" variant="default">
                 {t('addon_groups.connect')}

@@ -2,6 +2,7 @@ package remnactl
 
 import (
 	"context"
+	"errors"
 	"math"
 	"sort"
 	"strconv"
@@ -29,6 +30,11 @@ type Fake struct {
 	FailStep      error
 	Currency      string // the panel's base currency; "RUB" when empty
 	nextPaymentID int
+
+	Devices        map[int][]Device // by subscription id
+	DeletedDevices []string
+	DevicesErr     error // returned by the device calls only
+	DeviceCalls    int
 }
 
 type Update struct {
@@ -208,13 +214,18 @@ func (f *Fake) ListSubscriptions(ctx context.Context) ([]Subscription, error) {
 
 func itemKey(kind string, id int) string { return kind + ":" + strconv.Itoa(id) }
 
-func (f *Fake) QuoteExtend(_ context.Context, kind string, id, months, days int) (*ExtendQuote, error) {
+func (f *Fake) QuoteExtend(_ context.Context, kind string, id, tariffID, months, days int) (*ExtendQuote, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.Err != nil {
 		return nil, f.Err
 	}
 	q, ok := f.Quotes[itemKey(kind, id)]
+	// "kind:id:tariff" is the quote on another tariff; without one the fake
+	// ignores tariffID, as an older panel does.
+	if other, found := f.Quotes[itemKey(kind, id)+":"+strconv.Itoa(tariffID)]; found {
+		q, ok = other, true
+	}
 	if !ok {
 		return nil, &APIError{Status: 404}
 	}
@@ -325,4 +336,25 @@ func (f *Fake) BaseCurrency(context.Context) (string, error) {
 		return "RUB", nil
 	}
 	return f.Currency, nil
+}
+
+func (f *Fake) ListDevices(_ context.Context, _ string, id int) ([]Device, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.DeviceCalls++
+	if err := errors.Join(f.Err, f.DevicesErr); err != nil {
+		return nil, err
+	}
+	return f.Devices[id], nil
+}
+
+func (f *Fake) DeleteDevice(_ context.Context, _ string, _ int, hwid string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.DeviceCalls++
+	if err := errors.Join(f.Err, f.DevicesErr); err != nil {
+		return err
+	}
+	f.DeletedDevices = append(f.DeletedDevices, hwid)
+	return nil
 }

@@ -27,6 +27,8 @@ type Profile struct {
 	// Currency is the base currency every amount is in (the WebApp formats with it).
 	Currency string `json:"currency"`
 	IsAdmin  bool   `json:"is_admin"`
+	// PrimaryID is the subscription the app is built around; 0 without any.
+	PrimaryID int `json:"primary_id"`
 }
 
 type Subscription struct {
@@ -127,6 +129,7 @@ func Build(c *remnactl.Customer, refLink string, mode config.PayMode) Profile {
 		}
 		return a.ExpireAt != nil && b.ExpireAt != nil && a.ExpireAt.Before(*b.ExpireAt)
 	})
+	p.PrimaryID = primaryID(p.Subscriptions, time.Now())
 	for _, l := range c.Ledger {
 		p.Ledger = append(p.Ledger, LedgerEntry{Type: l.Type, Amount: l.Amount, Date: l.Date})
 	}
@@ -144,6 +147,48 @@ func Build(c *remnactl.Customer, refLink string, mode config.PayMode) Profile {
 	}
 	sort.SliceStable(p.Referrals, func(i, j int) bool { return p.Referrals[i].Earned > p.Referrals[j].Earned })
 	return p
+}
+
+// primaryID picks the subscription a customer most likely means: a working
+// one that ends soonest, else one that never ends, else one still being set
+// up, else whichever lapsed last.
+func primaryID(subs []Subscription, now time.Time) int {
+	rank := func(s Subscription) int {
+		usable := (s.Status == "ACTIVE" || s.Status == "LIMITED") && (s.ExpireAt == nil || s.ExpireAt.After(now))
+		switch {
+		case usable && !s.Unlimited && s.ExpireAt != nil:
+			return 0
+		case usable:
+			return 1
+		case s.Status == "PENDING":
+			return 2
+		}
+		return 3
+	}
+	better := func(a, b Subscription) bool {
+		ra, rb := rank(a), rank(b)
+		switch {
+		case ra != rb:
+			return ra < rb
+		case a.ExpireAt == nil:
+			return false
+		case b.ExpireAt == nil:
+			return true
+		case ra == 3:
+			return a.ExpireAt.After(*b.ExpireAt)
+		}
+		return a.ExpireAt.Before(*b.ExpireAt)
+	}
+	if len(subs) == 0 {
+		return 0
+	}
+	best := subs[0]
+	for _, s := range subs[1:] {
+		if better(s, best) {
+			best = s
+		}
+	}
+	return best.ID
 }
 
 // urgency ranks a subscription for ordering: 0 has an end date, 1 has none

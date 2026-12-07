@@ -124,11 +124,27 @@ func (s *Service) price(ctx context.Context, c *remnactl.Customer, r Request) (Q
 		if !ok {
 			return Quote{}, bad("item")
 		}
-		eq, err := s.API.QuoteExtend(ctx, r.ItemKind, r.ItemID, r.Months, r.Days)
+		name := i18n.M("title.renew", title, term(r.Months, r.Days))
+		other := 0 // the tariff the renewal moves to, if not the current one
+		if r.TariffID != 0 && !onTariff(c, r.ItemID, r.TariffID) {
+			t, err := s.tariff(ctx, r.TariffID)
+			if err != nil {
+				return Quote{}, err
+			}
+			if r.ItemKind != "subscription" || t.Kind != "base" {
+				return Quote{}, bad("tariff kind")
+			}
+			other, name = t.ID, i18n.M("title.renew_on", title, t.Name, term(r.Months, r.Days))
+		}
+		eq, err := s.API.QuoteExtend(ctx, r.ItemKind, r.ItemID, other, r.Months, r.Days)
 		if err != nil {
 			return Quote{}, apiErr(err)
 		}
-		return Quote{Title: i18n.M("title.renew", title, term(r.Months, r.Days)).String(), Price: eq.Amount}, nil
+		// an older panel ignores the tariff and would renew the current one
+		if eq.TariffID != other {
+			return Quote{}, bad("renewal on another tariff is not supported by the panel")
+		}
+		return Quote{Title: name.String(), Price: eq.Amount}, nil
 	case KindSubscribe, KindAddon:
 		t, err := s.tariff(ctx, r.TariffID)
 		if err != nil {
@@ -178,6 +194,16 @@ func (s *Service) price(ctx context.Context, c *remnactl.Customer, r Request) (Q
 
 // apiErr: a 4xx from the panel means the choice is impossible (unlimited
 // subscription, inactive tariff…); anything else is passed on.
+// onTariff reports whether the customer's subscription is already on the tariff.
+func onTariff(c *remnactl.Customer, subID, tariffID int) bool {
+	for _, sub := range c.Subscriptions {
+		if sub.ID == subID {
+			return sub.TariffID != nil && *sub.TariffID == tariffID
+		}
+	}
+	return false
+}
+
 func apiErr(err error) error {
 	var ae *remnactl.APIError
 	if errors.As(err, &ae) && ae.Status < 500 {

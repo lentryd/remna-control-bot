@@ -182,3 +182,48 @@ func mustJSON(t *testing.T, v any) []byte {
 	}
 	return b
 }
+
+func TestPrimaryID(t *testing.T) {
+	now := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
+	sub := func(id int, status string, days int) Subscription {
+		return Subscription{ID: id, Status: status, ExpireAt: ptr(now.AddDate(0, 0, days))}
+	}
+	forever := Subscription{ID: 9, Status: "ACTIVE", Unlimited: true, ExpireAt: ptr(now.AddDate(70, 0, 0))}
+	cases := []struct {
+		name string
+		subs []Subscription
+		want int
+	}{
+		{"none", nil, 0},
+		{"the one ending soonest", []Subscription{sub(1, "ACTIVE", 30), sub(2, "ACTIVE", 5)}, 2},
+		{"active beats expired", []Subscription{sub(1, "EXPIRED", -1), sub(2, "ACTIVE", 30)}, 2},
+		{"dated beats unlimited", []Subscription{forever, sub(1, "ACTIVE", 30)}, 1},
+		{"unlimited beats expired", []Subscription{sub(1, "EXPIRED", -1), forever}, 9},
+		{"used up traffic still counts", []Subscription{sub(1, "ACTIVE", 10), sub(2, "LIMITED", 3)}, 2},
+		{"not provisioned beats past date", []Subscription{sub(1, "ACTIVE", -1), {ID: 2, Status: "PENDING"}}, 2},
+		{"otherwise the latest date", []Subscription{sub(1, "EXPIRED", -90), sub(2, "EXPIRED", -1), sub(3, "DISABLED", 30)}, 3},
+		{"no date goes last", []Subscription{{ID: 1, Status: "DISABLED"}, sub(2, "EXPIRED", -90)}, 2},
+	}
+	for _, c := range cases {
+		if got := primaryID(c.subs, now); got != c.want {
+			t.Errorf("%s: got %d, want %d", c.name, got, c.want)
+		}
+	}
+}
+
+func TestBuildPrimaryKeepsOrder(t *testing.T) {
+	soon, later := time.Now().AddDate(0, 0, 3), time.Now().AddDate(0, 1, 0)
+	expired := time.Now().AddDate(0, 0, -3)
+	c := &remnactl.Customer{ID: 1, Subscriptions: []remnactl.Subscription{
+		{ID: 1, RwUser: &remnactl.RwUser{Status: "ACTIVE", ExpireAt: &later}},
+		{ID: 2, RwUser: &remnactl.RwUser{Status: "EXPIRED", ExpireAt: &expired}},
+		{ID: 3, RwUser: &remnactl.RwUser{Status: "ACTIVE", ExpireAt: &soon}},
+	}}
+	p := Build(c, "", config.PayMixed)
+	if p.PrimaryID != 3 {
+		t.Fatalf("primary: %d", p.PrimaryID)
+	}
+	if ids := fmt.Sprint(p.Subscriptions[0].ID, p.Subscriptions[1].ID, p.Subscriptions[2].ID); ids != "2 3 1" {
+		t.Fatalf("order changed: %s", ids)
+	}
+}

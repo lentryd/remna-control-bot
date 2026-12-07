@@ -6,10 +6,10 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { fmtDate, fmtMoney } from '@shared/format'
-import { SectionCard } from '@shared/ui/section-card'
 import type { LedgerEntry, Profile } from '../types'
 import { Empty } from '../ui/Empty'
 import { OrdersList } from '../ui/OrdersList'
+import { Row, RowGroup } from '../ui/Rows'
 import classes from './balance.module.css'
 
 export function Balance({ p }: { p: Profile }) {
@@ -27,17 +27,17 @@ export function Balance({ p }: { p: Profile }) {
                 <Group justify="space-between" wrap="nowrap">
                     <Stack gap={2}>
                         <Text c="dimmed" size="sm">{t('balance.available')}</Text>
-                        <Text fw={600} lh={1.1} size="32px" style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtMoney(p.balance, 2)}</Text>
+                        <Text fw={600} lh={1.1} size="32px" style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtMoney(p.balance)}</Text>
                     </Stack>
                 </Group>
                 <SimpleGrid cols={2} mt="md" spacing="sm">
                     <Box className={classes.part}>
                         <Text c="dimmed" size="xs">{t('balance.own')}</Text>
-                        <Text fw={600}>{fmtMoney(p.balance_own, 2)}</Text>
+                        <Text fw={600}>{fmtMoney(p.balance_own)}</Text>
                     </Box>
                     <Box className={classes.part}>
                         <Text c="dimmed" size="xs">{t('balance.referral')}</Text>
-                        <Text c={p.balance_referral > 0 ? 'teal' : undefined} fw={600}>{fmtMoney(p.balance_referral, 2)}</Text>
+                        <Text c={p.balance_referral > 0 ? 'teal' : undefined} fw={600}>{fmtMoney(p.balance_referral)}</Text>
                     </Box>
                 </SimpleGrid>
                 <Button fullWidth leftSection={<IconPlus size={18} />} mt="md" onClick={() => navigate('/checkout?kind=topup')} radius="md" size="md">
@@ -50,23 +50,21 @@ export function Balance({ p }: { p: Profile }) {
                 <Empty icon={<IconReceipt />} title={t('empty.ledger')} />
             ) : (
                 [...months].map(([month, items]) => (
-                    <Stack gap="xs" key={month}>
-                        <Text c="dimmed" size="sm" tt="capitalize">{month}</Text>
-                        <SectionCard.Root gap="sm">
-                            {items.map((e, i) => (
-                                <Group justify="space-between" key={i} wrap="nowrap">
-                                    <Stack gap={0}>
-                                        <Text size="sm">{t(`balance.types.${e.type}`, { defaultValue: e.type })}</Text>
-                                        <Text c="dimmed" size="xs">{fmtDate(e.date)}</Text>
-                                    </Stack>
-                                    <Text c={e.amount >= 0 ? 'teal' : undefined} fw={600}>
+                    <RowGroup key={month} title={<Text c="dimmed" inherit size="sm" tt="capitalize">{month}</Text>}>
+                        {items.map((e, i) => (
+                            <Row
+                                description={fmtDate(e.date)}
+                                key={i}
+                                label={t(`balance.types.${e.type}`, { defaultValue: e.type })}
+                                value={
+                                    <Text c={e.amount >= 0 ? 'teal' : 'var(--mantine-color-text)'} fw={600} inherit>
                                         {e.amount > 0 ? '+' : ''}
-                                        {fmtMoney(e.amount, 2)}
+                                        {fmtMoney(e.amount)}
                                     </Text>
-                                </Group>
-                            ))}
-                        </SectionCard.Root>
-                    </Stack>
+                                }
+                            />
+                        ))}
+                    </RowGroup>
                 ))
             )}
         </Stack>

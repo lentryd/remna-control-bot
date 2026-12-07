@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+        <title>VPN (mock)</title>
+        <script>
+            // Stands in for telegram-web-app.js: ?scenario=&theme=&lang=
+            const q = new URLSearchParams(location.search)
+            document.cookie = `scenario=${q.get('scenario') ?? 'single'}; path=/`
+            const chain = () => ({ show: chain, hide: chain, onClick: chain, offClick: chain })
+            window.Telegram = {
+                WebApp: {
+                    initData: 'mock',
+                    initDataUnsafe: { user: { language_code: q.get('lang') ?? 'ru' } },
+                    colorScheme: q.get('theme') ?? 'dark',
+                    themeParams: {},
+                    BackButton: chain(),
+                    ready() {},
+                    expand() {},
+                    onEvent() {},
+                    offEvent() {},
+                    openLink(url) { window.open(url, '_blank', 'noopener') },
+                    openTelegramLink() {},
+                    openInvoice() {},
+                    showAlert(m) { alert(m) },
+                    close() {}
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <div id="root"></div>
+        <script type="module" src="../src/main.tsx"></script>
+    </body>
+</html>

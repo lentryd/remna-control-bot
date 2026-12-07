@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { tg } from './telegram'
-import type { Order, OrderQuote, OrderRequest, Profile, Tariff } from './types'
+import type { Device, Order, OrderQuote, OrderRequest, Profile, Tariff } from './types'
 
 export class ApiError extends Error {
     constructor(public status: number, public code: string, public detail?: string) {
@@ -33,6 +33,9 @@ export const useTariffs = () => useQuery({ queryKey: ['tariffs'], queryFn: () =>
 export const useOrders = () => useQuery({ queryKey: ['orders'], queryFn: () => get<{ orders: Order[]; total: number }>('orders'), retry })
 export const useOrderQuote = (r: OrderRequest | null) =>
     useQuery({ queryKey: ['quote', r], queryFn: () => call<OrderQuote>('POST', 'orders/quote', r), enabled: !!r, retry })
+export const useDevices = (subId: number) =>
+    useQuery({ queryKey: ['devices', subId], queryFn: () => get<Device[]>(`subscriptions/${subId}/devices`), retry })
+export const deleteDevice = (subId: number, hwid: string) => call<void>('POST', `subscriptions/${subId}/devices/delete`, { hwid })
 export const createOrder = (r: OrderRequest) => call<{ order: Order; details: string }>('POST', 'orders', r)
 export const requestReceipt = (id: string) => call<void>('POST', `orders/${id}/receipt`)
 export const payFromBalance = (id: string) => call<Order>('POST', `orders/${id}/pay-balance`)

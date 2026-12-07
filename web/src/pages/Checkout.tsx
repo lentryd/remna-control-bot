@@ -19,6 +19,7 @@ import { OldPrice } from '../ui/OldPrice'
 import { addonName } from '../ui/addonName'
 import { RemainingInfo, ResetInfo } from '../ui/ResetInfo'
 import { regularCost, savingPct, termCost, termKey } from '../pricing'
+import { isExpired } from '../renew'
 import { term } from '../term'
 import classes from './checkout.module.css'
 
@@ -31,7 +32,7 @@ function Row({ label, value, color }: { label: string; value: number; color?: st
     return (
         <Group justify="space-between" wrap="nowrap">
             <Text c="dimmed" size="sm">{label}</Text>
-            <Text c={color} fw={600} size="sm">{fmtMoney(value, 2)}</Text>
+            <Text c={color} fw={600} size="sm">{fmtMoney(value)}</Text>
         </Group>
     )
 }
@@ -47,15 +48,15 @@ function Header({ subtitle }: { subtitle?: string }) {
 }
 
 // Summary — what is being bought and the total, in the tariff-card style.
-function Summary({ title, toPay, children }: { title: string; toPay: number; children?: ReactNode }) {
+function Summary({ title, toPay, label, children }: { title: string; toPay: number; label?: string; children?: ReactNode }) {
     const { t } = useTranslation()
     return (
         <Card className={classes.summary} padding="lg" radius="lg" withBorder>
             <Stack gap="md">
                 <Group align="flex-start" justify="space-between" wrap="nowrap">
                     <Stack gap={2} style={{ minWidth: 0 }}>
-                        <Text c="dimmed" size="sm">{t('checkout.to_pay')}</Text>
-                        <Text className={classes.total}>{fmtMoney(toPay, 2)}</Text>
+                        <Text c="dimmed" size="sm">{label ?? t('checkout.to_pay')}</Text>
+                        <Text className={classes.total}>{fmtMoney(toPay)}</Text>
                     </Stack>
                 </Group>
                 <Text fw={600}>{title}</Text>
@@ -154,11 +155,15 @@ export function Checkout({ p }: { p: Profile }) {
             : pickedTariffId
     // an add-on renewal resolves the add-on's own tariff, not the base one
     const addonItem = kind === 'renew' && itemKind === 'addon' ? p.subscriptions.flatMap((s) => s.addons).find((a) => a.id === itemId) : undefined
-    const tariff = tariffs.data?.find((tf) => {
+    const current = tariffs.data?.find((tf) => {
         if (kind !== 'renew') return tf.id === tariffId
         if (itemKind === 'addon') return tf.kind === 'addon' && (addonItem?.tariff_id != null ? tf.id === addonItem.tariff_id : tf.name === addonItem?.tariff)
         return tf.kind === 'base' && (sub?.tariff_id != null ? tf.id === sub.tariff_id : tf.name === sub?.tariff)
     })
+    // a lapsed subscription may come back on another tariff, paid as one renewal
+    const lapsed = kind === 'renew' && itemKind === 'subscription' && !!sub && !sub.unlimited && isExpired(sub)
+    const renewTo = lapsed ? tariffs.data?.find((tf) => tf.id === pickedTariffId && tf.kind === 'base' && tf.id !== current?.id) : undefined
+    const tariff = renewTo ?? current
     const periods: Period[] = [
         ...BASE_MONTHS.map((months) => ({ months, days: 0, price: 0 })),
         ...(tariff?.periods ?? []).filter((x) => x.months > 0 || x.days > 0),
@@ -166,13 +171,14 @@ export function Checkout({ p }: { p: Profile }) {
     const terms = [...new Map(periods.map((x) => [`${x.months}:${x.days}`, x])).values()].sort((a, b) => a.months * 30 + a.days - (b.months * 30 + b.days))
     // the term picked on the tariff list (its best saving) is preselected
     const wanted = params.get('term')
-    const curTerm = chosen ?? (wanted && terms.some((x) => key(x) === wanted) ? wanted : '1:0')
+    // a term only the previously picked tariff offered falls back to the default
+    const curTerm = (chosen && terms.some((x) => key(x) === chosen) ? chosen : null) ?? (wanted && terms.some((x) => key(x) === wanted) ? wanted : '1:0')
     const [months, days] = curTerm.split(':').map(Number)
 
     let baseRequest: OrderRequest | null = null
     switch (kind) {
         case 'renew':
-            if (itemId) baseRequest = { kind, item_kind: itemKind, item_id: itemId, months, days }
+            if (itemId) baseRequest = { kind, item_kind: itemKind, item_id: itemId, months, days, ...(renewTo && { tariff_id: renewTo.id }) }
             break
         case 'subscribe':
             if (tariffId) baseRequest = { kind, tariff_id: tariffId, months, days }
@@ -337,7 +343,7 @@ export function Checkout({ p }: { p: Profile }) {
                         <Text className={classes.details} size="sm">{manual.details}</Text>
                     </Stack>
                 </Card>
-                <Group align="flex-start" gap="sm" px={4} wrap="nowrap">
+                <Group align="flex-start" gap="sm" wrap="nowrap">
                     <IconInfoCircle color="var(--mantine-color-dimmed)" size={18} style={{ flexShrink: 0, marginTop: 2 }} />
                     <Text c="dimmed" size="sm">{t('checkout.receipt_hint')}</Text>
                 </Group>
@@ -358,7 +364,7 @@ export function Checkout({ p }: { p: Profile }) {
     const label = (text: string) => <Text fw={600} size="sm">{text}</Text>
     return (
         <Stack gap="lg">
-            <Header subtitle={t('checkout.subtitle')} />
+            <Header />
             {kind === 'addon' && !itemId && (
                 <Select
                     data={p.subscriptions.map((s) => ({ value: String(s.id), label: s.title }))}
@@ -368,6 +374,20 @@ export function Checkout({ p }: { p: Profile }) {
                     radius="md"
                     size="md"
                     value={subId ? String(subId) : null}
+                />
+            )}
+            {lapsed && (
+                <Select
+                    allowDeselect={false}
+                    data={baseTariffs.map((tf) => ({ value: String(tf.id), label: tf.name }))}
+                    description={renewTo && t('checkout.renew_other')}
+                    disabled={locked}
+                    label={label(t('sub.tariff'))}
+                    onChange={(v) => setTariffId(num(v))}
+                    placeholder={sub?.tariff}
+                    radius="md"
+                    size="md"
+                    value={tariff ? String(tariff.id) : null}
                 />
             )}
             {kind === 'change_tariff' && (
@@ -452,12 +472,16 @@ export function Checkout({ p }: { p: Profile }) {
             {!q && request && quote.isPending && <Skeleton height={190} radius="lg" />}
             {q && (
                 <>
-                    <Summary title={q.title} toPay={q.to_pay}>
-                        <Stack className={classes.lines} gap={6}>
-                            <Row label={t('checkout.price')} value={q.price} />
-                            {q.from_balance > 0 && <Row color="teal" label={t('checkout.from_balance')} value={-q.from_balance} />}
-                        </Stack>
-                    </Summary>
+                    {q.from_balance > 0 && q.to_pay <= 0 ? (
+                        <Summary label={t('checkout.balance_covers')} title={q.title} toPay={q.from_balance} />
+                    ) : (
+                        <Summary title={q.title} toPay={q.to_pay}>
+                            <Stack className={classes.lines} gap={6}>
+                                <Row label={t('checkout.price')} value={q.price} />
+                                {q.from_balance > 0 && <Row color="teal" label={t('checkout.from_balance')} value={-q.from_balance} />}
+                            </Stack>
+                        </Summary>
+                    )}
                     {saved >= 0.01 && (
                         <Note color="teal" icon={<IconDiscount2 size={20} />}>
                             <Text fw={500}>{t('checkout.saving', { sum: fmtMoney(saved) })}</Text>

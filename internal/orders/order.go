@@ -65,7 +65,7 @@ type Request struct {
 	Kind     Kind    `json:"kind"`
 	ItemKind string  `json:"item_kind"` // renew, change_tariff: subscription | addon
 	ItemID   int     `json:"item_id"`   // renew, change_tariff: the item; addon: the subscription
-	TariffID int     `json:"tariff_id"` // subscribe, addon, change_tariff
+	TariffID int     `json:"tariff_id"` // subscribe, addon, change_tariff; renew onto another tariff
 	Months   int     `json:"months"`
 	Days     int     `json:"days"`
 	Amount   float64 `json:"amount"` // topup only

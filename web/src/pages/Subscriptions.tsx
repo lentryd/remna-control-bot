@@ -1,4 +1,4 @@
-// Subscriptions.tsx — every subscription as a card.
+// Subscriptions.tsx — every subscription as a row.
 import { Button, Stack, Title } from '@mantine/core'
 import { IconPackage, IconPlus } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router'
 
 import type { Profile } from '../types'
 import { Empty } from '../ui/Empty'
+import { RowGroup } from '../ui/Rows'
 import { SubscriptionRow } from '../ui/SubscriptionRow'
 
 export function Subscriptions({ p }: { p: Profile }) {
@@ -23,9 +24,11 @@ export function Subscriptions({ p }: { p: Profile }) {
                 />
             ) : (
                 <>
-                    {p.subscriptions.map((s) => (
-                        <SubscriptionRow key={s.id} s={s} />
-                    ))}
+                    <RowGroup>
+                        {[...p.subscriptions].sort((a, b) => Number(b.id === p.primary_id) - Number(a.id === p.primary_id)).map((s) => (
+                            <SubscriptionRow key={s.id} s={s} />
+                        ))}
+                    </RowGroup>
                     <Button leftSection={<IconPlus size={18} />} mt="xs" onClick={() => navigate('/tariffs')} radius="md" size="md" variant="default">
                         {t('sub.connect_more')}
                     </Button>

@@ -504,3 +504,48 @@ func TestOrderFailReason(t *testing.T) {
 		}
 	}
 }
+
+func TestRenewOnAnotherTariffReachesThePanel(t *testing.T) {
+	r := Request{Kind: KindRenew, ItemKind: "subscription", ItemID: 3, TariffID: 2, Months: 1}
+	offer := func(f *remnactl.Fake) {
+		f.Quotes["subscription:3:2"] = remnactl.ExtendQuote{CustomerID: 5, Amount: 500, TariffID: 2}
+	}
+	ctx := context.Background()
+
+	t.Run("manual payment", func(t *testing.T) {
+		s, f, _, c := setup(t)
+		offer(f)
+		o, err := s.Create(ctx, c, 77, r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.RequestReceipt(ctx, c.ID, o.ID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.AttachReceipt(ctx, 77, ReceiptPhoto, "file1", ""); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Approve(ctx, o.ID, "@boss", DecideFull); err != nil {
+			t.Fatal(err)
+		}
+		if len(f.Payments) != 1 || f.Payments[0].Allocations[0] != (remnactl.Allocation{Kind: "subscription", ID: 3, TariffID: 2, Months: 1, Amount: 500}) {
+			t.Fatalf("%+v", f.Payments)
+		}
+	})
+
+	t.Run("balance", func(t *testing.T) {
+		s, f, _, c := setup(t)
+		offer(f)
+		c.Balance, c.BalanceOwn = 1000, 1000
+		o, err := s.Create(ctx, c, 77, r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.PayFromBalance(ctx, c.ID, o.ID); err != nil {
+			t.Fatal(err)
+		}
+		if len(f.Extends) != 1 || f.Extends[0] != (remnactl.ExtendCall{Kind: "subscription", ID: 3, In: remnactl.ExtendInput{TariffID: 2, Months: 1, Amount: 500}}) {
+			t.Fatalf("%+v", f.Extends)
+		}
+	})
+}

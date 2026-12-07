@@ -10,6 +10,9 @@ import (
 
 // ExtendQuote is a quote for extending a subscription or addon.
 type ExtendQuote struct {
+	// TariffID echoes the tariff a renewal was quoted on; 0 from a panel that
+	// predates renewing on another tariff.
+	TariffID   int       `json:"tariff_id"`
 	CustomerID int       `json:"customer_id"`
 	Amount     float64   `json:"amount"`
 	From       time.Time `json:"from"`
@@ -45,11 +48,13 @@ type AddonChange struct {
 
 // Allocation describes what subscription or addon service the payment covers.
 type Allocation struct {
-	Kind   string  `json:"kind"` // subscription | addon
-	ID     int     `json:"id"`
-	Months int     `json:"months"`
-	Days   int     `json:"days"`
-	Amount float64 `json:"amount"`
+	Kind string `json:"kind"` // subscription | addon
+	ID   int    `json:"id"`
+	// TariffID moves a lapsed subscription to another tariff as it is renewed.
+	TariffID int     `json:"tariff_id,omitempty"`
+	Months   int     `json:"months"`
+	Days     int     `json:"days"`
+	Amount   float64 `json:"amount"`
 }
 
 // PaymentInput is a manual payment to apply towards subscriptions and addons.
@@ -83,6 +88,7 @@ type PaymentResult struct {
 
 // ExtendInput is a request to extend a subscription or addon.
 type ExtendInput struct {
+	TariffID  int     `json:"tariff_id,omitempty"`
 	Months    int     `json:"months"`
 	Days      int     `json:"days"`
 	Amount    float64 `json:"amount"`
@@ -125,9 +131,13 @@ func itemPath(kind string, id int) string {
 }
 
 // QuoteExtend returns a price estimate for extending a subscription or addon for a given number of months/days.
-func (c *HTTPClient) QuoteExtend(ctx context.Context, kind string, id, months, days int) (*ExtendQuote, error) {
+// A non-zero tariffID prices a lapsed subscription on that tariff.
+func (c *HTTPClient) QuoteExtend(ctx context.Context, kind string, id, tariffID, months, days int) (*ExtendQuote, error) {
 	var out ExtendQuote
 	q := url.Values{"months": {strconv.Itoa(months)}, "days": {strconv.Itoa(days)}}
+	if tariffID != 0 {
+		q.Set("tariff_id", strconv.Itoa(tariffID))
+	}
 	return &out, c.do(ctx, http.MethodGet, itemPath(kind, id)+"/quote?"+q.Encode(), nil, &out)
 }
 

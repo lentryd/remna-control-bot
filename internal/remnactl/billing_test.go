@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -52,7 +54,7 @@ func TestQuoteExtendAndProvision(t *testing.T) {
 		}
 	})
 	ctx := context.Background()
-	q, err := c.QuoteExtend(ctx, "addon", 8, 3, 0)
+	q, err := c.QuoteExtend(ctx, "addon", 8, 0, 3, 0)
 	if err != nil || q.Amount != 450.5 || q.CustomerID != 5 {
 		t.Fatalf("quote %+v %v", q, err)
 	}
@@ -135,5 +137,32 @@ func TestFakeBaseCurrency(t *testing.T) {
 	f.Err = errors.New("boom")
 	if _, err := f.BaseCurrency(context.Background()); err != f.Err {
 		t.Fatalf("err: %v", err)
+	}
+}
+
+func TestRenewOnTariffWire(t *testing.T) {
+	c := server(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/v1/items/subscription/3/quote":
+			if r.URL.Query().Get("tariff_id") != "2" {
+				t.Errorf("quote query %q", r.URL.RawQuery)
+			}
+			_, _ = w.Write([]byte(`{"amount":500,"tariff_id":2}`))
+		case "/api/v1/items/subscription/3/extend":
+			body, _ := io.ReadAll(r.Body)
+			if !strings.Contains(string(body), `"tariff_id":2`) {
+				t.Errorf("extend body %s", body)
+			}
+			_, _ = w.Write([]byte(`{"ok":true}`))
+		default:
+			t.Errorf("unexpected %s", r.URL)
+		}
+	})
+	ctx := context.Background()
+	if q, err := c.QuoteExtend(ctx, "subscription", 3, 2, 1, 0); err != nil || q.TariffID != 2 {
+		t.Fatalf("quote %+v %v", q, err)
+	}
+	if _, err := c.Extend(ctx, "subscription", 3, ExtendInput{TariffID: 2, Months: 1, Amount: 500}); err != nil {
+		t.Fatal(err)
 	}
 }

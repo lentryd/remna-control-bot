@@ -31,6 +31,15 @@ export interface Subscription {
     reset_strategy: string
     renewal: Payment
 }
+export interface Device {
+    hwid: string
+    platform: string
+    os_version: string
+    device_model: string
+    user_agent: string
+    created_at: string
+    updated_at: string
+}
 export interface Payment {
     price: number
     from_own: number
@@ -48,6 +57,7 @@ export interface Referral {
     earned: number
 }
 export interface Profile {
+    primary_id: number
     id: number
     name: string
     balance: number

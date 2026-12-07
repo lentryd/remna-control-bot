@@ -31,7 +31,7 @@ type Client interface {
 	// ListCustomers returns every customer without details (no subscriptions).
 	ListCustomers(ctx context.Context) ([]Customer, error)
 	ListSubscriptions(ctx context.Context) ([]Subscription, error)
-	QuoteExtend(ctx context.Context, kind string, id, months, days int) (*ExtendQuote, error)
+	QuoteExtend(ctx context.Context, kind string, id, tariffID, months, days int) (*ExtendQuote, error)
 	Extend(ctx context.Context, kind string, id int, in ExtendInput) (*Extension, error)
 	QuoteTariff(ctx context.Context, kind string, id, tariffID int) (*TariffQuote, error)
 	ChangeTariff(ctx context.Context, kind string, id int, in ChangeTariffInput) error
@@ -40,6 +40,10 @@ type Client interface {
 	ConnectAddon(ctx context.Context, subscriptionID int, in ConnectAddonInput) (int, error)
 	// BaseCurrency is the panel's base currency (ISO 4217, upper case); needs the stats:settings scope.
 	BaseCurrency(ctx context.Context) (string, error)
+	// ListDevices and DeleteDevice need the items:devices and
+	// items:delete_device scopes.
+	ListDevices(ctx context.Context, kind string, id int) ([]Device, error)
+	DeleteDevice(ctx context.Context, kind string, id int, hwid string) error
 }
 
 // APIError is a non-2xx answer; remna-control sends {"message","code"}.

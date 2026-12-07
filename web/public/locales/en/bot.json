@@ -21,16 +21,15 @@
         "balance": "Balance",
         "monthly": "Per month",
         "nearest": "Next expiry",
-        "subs": "My subscriptions",
-        "all": "All",
         "tariffs": "Plans",
         "monthly_line": "{{sum}} per month for subscriptions",
-        "all_good": "Everything is paid — next renewal {{date}}",
         "start_title": "Connect your first subscription",
-        "start_text": "Pick a plan — the subscription will appear here, along with its link and setup instructions.",
+        "start_text": "Pick a plan — the subscription will appear here, along with its link and setup instructions",
         "start_button": "Choose a plan"
     },
     "sub": {
+        "details": "Subscription",
+        "tariff": "Plan",
         "until": "until {{date}}",
         "forever": "no expiry",
         "traffic": "Traffic",
@@ -52,7 +51,31 @@
         "open_page": "Open the subscription page",
         "open_hint": "It has the link for the app and setup instructions",
         "unlimited_note": "This subscription has no expiry, so there is nothing to renew or change.",
-        "change_tariff": "Change plan"
+        "change_tariff": "Change plan",
+        "expired_on": "since {{date}}"
+    },
+    "home": {
+        "connect": "Connect",
+        "details": "Plan and extras",
+        "more_one": "{{count}} more subscription",
+        "more_other": "{{count}} more subscriptions",
+        "attention": "needs renewal"
+    },
+    "devices": {
+        "title": "Devices",
+        "count": "{{used}} of {{limit}}",
+        "unknown": "Unknown device",
+        "seen": "seen {{date}}",
+        "empty": "No devices yet",
+        "empty_hint": "Add the link to your VPN app",
+        "error": "Couldn't load devices",
+        "remove": "Unlink",
+        "remove_label": "Unlink {{name}}",
+        "remove_failed": "Couldn't unlink the device. Try again.",
+        "cancel": "Cancel",
+        "confirm_title": "Unlink this device?",
+        "confirm_text": "{{name}} will lose its slot. It can be connected again while a slot is free.",
+        "full": "All slots are taken. Unlink a device to add a new one."
     },
     "info": {
         "reset_label": "Limit reset",
@@ -74,7 +97,7 @@
         "separate": "Connected separately",
         "renew": "Renew add-on",
         "connect": "Connect an add-on",
-        "ends_before": "Ends before the subscription: {{date}}",
+        "ends_before": "Ends before the subscription",
         "traffic": "Traffic"
     },
     "balance": {
@@ -112,7 +135,6 @@
         "title": "Plans",
         "per_month": "/ mo",
         "addon": "Extra",
-        "subtitle": "Pick what suits you — connect in a couple of minutes.",
         "connect": "Connect",
         "addon_hint": "Added to your subscription",
         "includes_title_one": "{{count}} add-on included",
@@ -129,7 +151,6 @@
         "days_other": "{{count}} days",
         "save_up_to": "up to −{{pct}}%",
         "addons_title": "Extras",
-        "addons_subtitle": "Expand your subscription with what you need.",
         "empty": "No plans available right now"
     },
     "empty": {
@@ -149,10 +170,6 @@
     "copied": "Copied",
     "renew": {
         "button": "Renew",
-        "today": "expires today",
-        "in_days_one": "expires in {{count}} day",
-        "in_days_other": "expires in {{count}} days",
-        "expired": "expired on {{date}}",
         "button_expired": "Reactivate subscription",
         "month_price": "Renew for a month",
         "from_referral": "From referral funds",
@@ -179,7 +196,6 @@
         "unavailable": "This option is unavailable right now",
         "provider_failed": "Couldn't create an invoice with the payment service. Try another method.",
         "failed": "The payment couldn't be processed. Contact support and we'll sort it out.",
-        "subtitle": "Check your order and choose a payment method",
         "method": "Payment method",
         "pending": "The order is created but not paid yet. Retry the payment or cancel the order.",
         "change_plan": "Change plan",
@@ -195,7 +211,9 @@
         "addon_connect": "Will be connected as included",
         "addon_credit": "credit {{sum}}",
         "stale_quote": "The term changed while you were looking. Check the new date and confirm again.",
-        "manual_title": "Payment by transfer"
+        "manual_title": "Payment by transfer",
+        "renew_other": "Your subscription link stays the same.",
+        "balance_covers": "Charged to your balance"
     },
     "orders": {
         "title": "Payment requests",
@@ -216,5 +234,27 @@
             "expired": "Expired",
             "cancelled": "Cancelled"
         }
+    },
+    "upgrade": {
+        "title_devices": "A new device won’t connect",
+        "title_traffic": "{{size}} of traffic left",
+        "title_traffic_out": "You are out of traffic",
+        "title_both": "Low on traffic and out of device slots",
+        "unlimited": "Unlimited",
+        "add_slots_one": "Add {{count}} slot",
+        "add_slots_other": "Add {{count}} slots",
+        "go_unlimited": "Go unlimited",
+        "raise_to": "Raise to {{size}}",
+        "switch_to": "Switch to “{{name}}”",
+        "plus_unlimited": "+ unlimited traffic",
+        "plus_traffic": "+ {{size}} of traffic",
+        "plus_devices_one": "+ up to {{count}} device",
+        "plus_devices_other": "+ up to {{count}} devices",
+        "or_unlink": "or unlink a device",
+        "others": "Other plans",
+        "surcharge_until": "This is the surcharge for the days until {{date}}",
+        "no_surcharge": "No surcharge to switch",
+        "renew_from": "Renew · from {{price}} / mo",
+        "renew_for": "Renew · {{price}} / mo"
     }
 }
