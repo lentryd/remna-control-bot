@@ -5,6 +5,7 @@ import { ApiError, useProfile } from './api'
 import { AppShell } from './layout/AppShell'
 import { Balance } from './pages/Balance'
 import { Checkout } from './pages/Checkout'
+import { Help } from './pages/Help'
 import { Orders } from './pages/Orders'
 import { Overview } from './pages/Overview'
 import { Referrals } from './pages/Referrals'
@@ -44,6 +45,7 @@ function CustomerApp() {
                 <Route element={<Tariffs />} path="/tariffs" />
                 <Route element={<Checkout p={p} />} path="/checkout" />
                 <Route element={<Orders />} path="/orders" />
+                <Route element={<Help p={p} />} path="/help" />
                 <Route element={<Overview p={p} />} path="*" />
             </Routes>
         </AppShell>

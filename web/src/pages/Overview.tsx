@@ -1,11 +1,12 @@
 // Overview.tsx — the home screen: the primary subscription and its devices,
 // then rows to everything else. Without subscriptions, the start card.
 import { Button, Card, Stack, Text, Title } from '@mantine/core'
-import { IconPackages, IconSettings, IconTag, IconAdjustments, IconWallet } from '@tabler/icons-react'
+import { IconPackages, IconSettings, IconAdjustments, IconLifebuoy, IconWallet } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { fmtMoney } from '@shared/format'
+import { monthsCovered } from '../pricing'
 import { needsRenewal } from '../renew'
 import type { Profile } from '../types'
 import { CtaButton } from '../ui/CtaButton'
@@ -63,22 +64,22 @@ export function Overview({ p }: { p: Profile }) {
                         onClick={() => navigate(`/subscriptions/${primary.id}`)}
                     />
                 )}
-                {others.length > 0 && (
+                {primary && (
                     <Row
                         icon={<IconPackages {...icon} />}
-                        label={t('home.more', { count: others.length })}
+                        label={others.length > 0 ? t('home.more', { count: others.length }) : t('home.all_subs')}
                         onClick={() => navigate('/subscriptions')}
                         value={others.some(needsRenewal) && <Text c="yellow" inherit>{t('home.attention')}</Text>}
                     />
                 )}
                 <Row
-                    description={p.monthly > 0 && t('overview.monthly_line', { sum: fmtMoney(p.monthly) })}
+                    description={p.monthly > 0 && (monthsCovered(p.balance, p.monthly) > 0 ? t('overview.covers', { count: monthsCovered(p.balance, p.monthly) }) : t('overview.covers_none'))}
                     icon={<IconWallet {...icon} />}
                     label={t('overview.balance')}
                     onClick={() => navigate('/balance')}
                     value={fmtMoney(p.balance)}
                 />
-                {primary && <Row icon={<IconTag {...icon} />} label={t('overview.tariffs')} onClick={() => navigate('/tariffs')} />}
+                <Row icon={<IconLifebuoy {...icon} />} label={t('help.title')} onClick={() => navigate('/help')} />
             </RowGroup>
         </Stack>
     )

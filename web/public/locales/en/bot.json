@@ -21,11 +21,12 @@
         "balance": "Balance",
         "monthly": "Per month",
         "nearest": "Next expiry",
-        "tariffs": "Plans",
-        "monthly_line": "{{sum}} per month for subscriptions",
-        "start_title": "Connect your first subscription",
+        "start_title": "Get your first subscription",
         "start_text": "Pick a plan — the subscription will appear here, along with its link and setup instructions",
-        "start_button": "Choose a plan"
+        "start_button": "Choose a plan",
+        "covers_one": "Enough for {{count}} month of renewal",
+        "covers_other": "Enough for {{count}} months of renewal",
+        "covers_none": "Top up to renew from the balance"
     },
     "sub": {
         "details": "Subscription",
@@ -47,35 +48,40 @@
         },
         "addons_count_one": "{{count}} extra",
         "addons_count_other": "{{count}} extras",
-        "connect_more": "Connect another",
+        "connect_more": "Another subscription",
         "open_page": "Open the subscription page",
         "open_hint": "It has the link for the app and setup instructions",
         "unlimited_note": "This subscription has no expiry, so there is nothing to renew or change.",
         "change_tariff": "Change plan",
-        "expired_on": "since {{date}}"
+        "expired_on": "since {{date}}",
+        "limit_near": "Traffic is almost used up. When it runs out, the VPN stops until the limit resets.",
+        "limit_reached": "Traffic is used up: the VPN is off until the limit resets.",
+        "limit_near_renew": "Traffic is almost used up. When it runs out, the VPN stops until you renew.",
+        "limit_reached_renew": "Traffic is used up: the VPN is off until you renew."
     },
     "home": {
         "connect": "Connect",
         "details": "Plan and extras",
         "more_one": "{{count}} more subscription",
         "more_other": "{{count}} more subscriptions",
-        "attention": "needs renewal"
+        "attention": "needs renewal",
+        "all_subs": "My subscriptions"
     },
     "devices": {
         "title": "Devices",
         "count": "{{used}} of {{limit}}",
         "unknown": "Unknown device",
-        "seen": "seen {{date}}",
+        "seen": "last online {{date}}",
         "empty": "No devices yet",
         "empty_hint": "Add the link to your VPN app",
         "error": "Couldn't load devices",
         "remove": "Unlink",
-        "remove_label": "Unlink {{name}}",
         "remove_failed": "Couldn't unlink the device. Try again.",
         "cancel": "Cancel",
         "confirm_title": "Unlink this device?",
-        "confirm_text": "{{name}} will lose its slot. It can be connected again while a slot is free.",
-        "full": "All slots are taken. Unlink a device to add a new one."
+        "confirm_text": "The VPN on {{name}} will stop working. To bring it back, add the subscription to the app again.",
+        "full": "All slots are taken. Unlink a device to add a new one.",
+        "actions_label": "Actions for {{name}}"
     },
     "info": {
         "reset_label": "Limit reset",
@@ -94,11 +100,12 @@
     },
     "addon_groups": {
         "included": "Included in your tariff",
-        "separate": "Connected separately",
+        "separate": "Add-ons",
         "renew": "Renew add-on",
-        "connect": "Connect an add-on",
-        "ends_before": "Ends before the subscription",
-        "traffic": "Traffic"
+        "connect": "Add an add-on",
+        "traffic": "Traffic",
+        "ends_before_one": "Ends {{count}} day before the subscription. Renew to {{date}} to line them up",
+        "ends_before_other": "Ends {{count}} days before the subscription. Renew to {{date}} to line them up"
     },
     "balance": {
         "title": "Balance",
@@ -123,7 +130,10 @@
         "friends": "Friends",
         "pitch": "Share your link — you get a percentage of every payment your friend makes added to your balance.",
         "invite_title": "Invite friends",
-        "copy": "Copy"
+        "copy": "Copy",
+        "pitch_pct": "Share your link: you get {{pct}}% of every payment a friend makes, on your balance.",
+        "spend_hint": "This money can only pay for subscriptions.",
+        "not_paid": "not paid yet"
     },
     "tariffs": {
         "choice_new": "New subscription",
@@ -135,7 +145,6 @@
         "title": "Plans",
         "per_month": "/ mo",
         "addon": "Extra",
-        "connect": "Connect",
         "addon_hint": "Added to your subscription",
         "includes_title_one": "{{count}} add-on included",
         "includes_title_other": "{{count}} add-ons included",
@@ -144,14 +153,17 @@
         "devices_one": "Up to {{count}} device",
         "devices_other": "Up to {{count}} devices",
         "saving": "save {{sum}}",
-        "best_period": "when paid for {{term}}",
         "months_one": "{{count}} mo",
         "months_other": "{{count}} mo",
         "days_one": "{{count}} day",
         "days_other": "{{count}} days",
         "save_up_to": "up to −{{pct}}%",
         "addons_title": "Extras",
-        "empty": "No plans available right now"
+        "empty": "No plans available right now",
+        "choose": "Choose",
+        "add": "Add",
+        "yours": "Your plan",
+        "best_total": "{{sum}} when paid for {{term}}"
     },
     "empty": {
         "subs": "No subscriptions yet",
@@ -208,12 +220,20 @@
         "addons_title": "Add-ons",
         "addon_include": "Will become included in the plan",
         "addon_remove": "Will be removed from the plan",
-        "addon_connect": "Will be connected as included",
+        "addon_connect": "Will be added as included",
         "addon_credit": "credit {{sum}}",
         "stale_quote": "The term changed while you were looking. Check the new date and confirm again.",
         "manual_title": "Payment by transfer",
         "renew_other": "Your subscription link stays the same.",
-        "balance_covers": "Charged to your balance"
+        "balance_covers": "Charged to your balance",
+        "your_plan": "Your plan",
+        "per_month": "{{sum}} / mo",
+        "change_none": "There is no other plan to switch to right now. If you need a different limit, contact support.",
+        "balance_rest": "Left on the balance: {{sum}}",
+        "referral_held": "Your {{sum}} of referral money stays on the balance: it can only pay for an order it covers in full.",
+        "topup_covers_one": "Enough for {{count}} month of renewal",
+        "topup_covers_other": "Enough for {{count}} months of renewal",
+        "manual_steps": "We show the payment details: transfer the exact amount and send the receipt. The money is credited once we check it."
     },
     "orders": {
         "title": "Payment requests",
@@ -256,5 +276,29 @@
         "no_surcharge": "No surcharge to switch",
         "renew_from": "Renew · from {{price}} / mo",
         "renew_for": "Renew · {{price}} / mo"
+    },
+    "help": {
+        "contact": "Contact support",
+        "title": "Help",
+        "payment_problem": "Problem with payment",
+        "no_support": "If nothing helped, write to the bot in the chat.",
+        "faq": {
+            "no_connect": {
+                "q": "The VPN does not connect",
+                "a": "1. Check that the subscription is active and traffic is not used up.\n2. Pick another server in the app.\n3. Remove the subscription from the app and add it again: tap Connect on the home screen."
+            },
+            "slow": {
+                "q": "The internet is slow",
+                "a": "Pick a server closer to you in the app, or refresh the subscription in the app: the server list may have changed."
+            },
+            "new_device": {
+                "q": "How to add another device",
+                "a": "Tap Connect on the home screen: the subscription page opens, pick your device there. If all slots are taken, unlink an old device in the device list."
+            },
+            "payment": {
+                "q": "I paid but the money has not arrived",
+                "a": "A transfer is credited once the receipt is checked. If you sent the receipt and the balance has not changed, contact support with the order number."
+            }
+        }
     }
 }

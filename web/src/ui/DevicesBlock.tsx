@@ -1,6 +1,6 @@
 // DevicesBlock — the devices holding a subscription's slots, each with unlink.
-import { ActionIcon, Button, Group, Modal, Skeleton, Stack, Text } from '@mantine/core'
-import { IconDevices, IconDeviceDesktop, IconDeviceLaptop, IconDeviceMobile, IconX } from '@tabler/icons-react'
+import { ActionIcon, Button, Group, Menu, Modal, Skeleton, Stack, Text } from '@mantine/core'
+import { IconDevices, IconDeviceDesktop, IconDeviceLaptop, IconDeviceMobile, IconDots, IconUnlink } from '@tabler/icons-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +10,7 @@ import { ApiError, deleteDevice, useDevices } from '../api'
 import { haptic } from '../telegram'
 import type { Device, Subscription } from '../types'
 import { useUpgrade } from '../useUpgrade'
-import { clientApp } from './clientApp'
+import { clientApp, deviceLine } from './clientApp'
 import { Row, RowGroup } from './Rows'
 import { Slots } from './Slots'
 
@@ -91,37 +91,33 @@ export function DevicesBlock({ s }: { s: Subscription }) {
                         <Row
                             description={
                                 <>
-                                    {clientApp(d.user_agent) && (
-                                        <Text c="var(--mantine-color-text)" inherit truncate="end">
-                                            {clientApp(d.user_agent)}
-                                        </Text>
-                                    )}
-                                    <Text inherit truncate="end">
-                                        {[
-                                            [d.device_model ? d.platform : '', d.os_version].filter(Boolean).join(' '),
-                                            t('devices.seen', { date: fmtDate(d.updated_at) })
-                                        ]
-                                            .filter(Boolean)
-                                            .join(' · ')}
-                                    </Text>
+                                    {deviceLine(d) && <Text inherit truncate="end">{deviceLine(d)}</Text>}
+                                    <Text inherit truncate="end">{t('devices.seen', { date: fmtDate(d.updated_at) })}</Text>
                                 </>
                             }
                             icon={<DeviceIcon d={d} />}
                             key={d.hwid}
                             label={name(d)}
                             right={
-                                <ActionIcon
-                                    aria-label={t('devices.remove_label', { name: fullName(d) })}
-                                    color="gray"
-                                    onClick={() => {
-                                        remove.reset()
-                                        setAsked(d)
-                                    }}
-                                    size="lg"
-                                    variant="subtle"
-                                >
-                                    <IconX size={18} />
-                                </ActionIcon>
+                                <Menu position="bottom-end" withinPortal>
+                                    <Menu.Target>
+                                        <ActionIcon aria-label={t('devices.actions_label', { name: fullName(d) })} color="gray" size="lg" variant="subtle">
+                                            <IconDots size={18} />
+                                        </ActionIcon>
+                                    </Menu.Target>
+                                    <Menu.Dropdown>
+                                        <Menu.Item
+                                            color="red"
+                                            leftSection={<IconUnlink size={16} />}
+                                            onClick={() => {
+                                                remove.reset()
+                                                setAsked(d)
+                                            }}
+                                        >
+                                            {t('devices.remove')}
+                                        </Menu.Item>
+                                    </Menu.Dropdown>
+                                </Menu>
                             }
                         />
                     ))
@@ -139,7 +135,7 @@ export function DevicesBlock({ s }: { s: Subscription }) {
             )}
             <Modal centered onClose={() => setAsked(null)} opened={!!asked} title={t('devices.confirm_title')}>
                 <Stack gap="md">
-                    <Text size="sm">{asked && t('devices.confirm_text', { name: fullName(asked) })}</Text>
+                    <Text size="sm">{asked && t('devices.confirm_text', { name: name(asked) })}</Text>
                     <Group gap="sm" grow>
                         <Button onClick={() => setAsked(null)} variant="default">
                             {t('devices.cancel')}

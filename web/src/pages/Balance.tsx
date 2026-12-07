@@ -44,7 +44,7 @@ export function Balance({ p }: { p: Profile }) {
                     {t('balance.top_up')}
                 </Button>
             </Card>
-            <OrdersList />
+            <OrdersList openOnly />
             <Text fw={600}>{t('balance.history')}</Text>
             {p.ledger.length === 0 ? (
                 <Empty icon={<IconReceipt />} title={t('empty.ledger')} />

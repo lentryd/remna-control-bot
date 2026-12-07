@@ -61,6 +61,9 @@ export function PrimaryCard({ s, connect }: { s: Subscription; connect?: boolean
                         </Text>
                     </Group>
                     {limited && <Progress color={trafficColor(pct)} radius="xl" size="sm" value={pct} />}
+                    {limited && pct >= 80 && (
+                        <Text c={trafficColor(pct)} size="xs">{t(pct >= 100 ? 'sub.limit_reached' : 'sub.limit_near', { context: s.reset_strategy === 'NO_RESET' ? 'renew' : undefined })}</Text>
+                    )}
                     {!expired && (
                         <ResetInfo expireAt={s.expire_at} limitBytes={s.limit_bytes} resetAt={s.reset_at} strategy={s.reset_strategy} variant="compact" />
                     )}

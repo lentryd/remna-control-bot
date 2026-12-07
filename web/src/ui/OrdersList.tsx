@@ -9,6 +9,7 @@ import { fmtDate, fmtMoney } from '@shared/format'
 import { cancelOrder, requestReceipt, useOrders } from '../api'
 import { openExternal, tg } from '../telegram'
 import type { Order } from '../types'
+import { isOpenOrder } from './orderStatus'
 import { RowBlock, RowGroup } from './Rows'
 
 const colors: Record<Order['status'], string> = {
@@ -25,11 +26,12 @@ const colors: Record<Order['status'], string> = {
     cancelled: 'gray',
 }
 
-export function OrdersList({ heading = true }: { heading?: boolean }) {
+// openOnly: just the orders still waiting (the balance page; finished ones are in its history)
+export function OrdersList({ heading = true, openOnly = false }: { heading?: boolean; openOnly?: boolean }) {
     const { t } = useTranslation()
     const qc = useQueryClient()
     const q = useOrders()
-    const list = (q.data?.orders ?? []).slice(0, 20)
+    const list = (q.data?.orders ?? []).filter((o) => !openOnly || isOpenOrder(o.status)).slice(0, 20)
     const [pending, setPending] = useState<string | null>(null)
     const act = (id: string, fn: () => Promise<unknown>) => {
         setPending(id)

@@ -59,6 +59,7 @@ type General struct {
 	TrafficAlertPct int            `json:"traffic_alert_pct"`
 	RemindDays      []int          `json:"remind_days"`
 	OrderTTLHours   int            `json:"order_ttl_hours"`
+	SupportURL      string         `json:"support_url"` // where customers ask for help; "" hides the link
 }
 
 func (General) Key() string                  { return KeyGeneral }
@@ -87,6 +88,8 @@ func (g General) Validate() error {
 		return errors.New("traffic_alert_pct must be 1..100")
 	case g.OrderTTLHours < 1 || g.OrderTTLHours > 720:
 		return errors.New("order_ttl_hours must be 1..720")
+	case g.SupportURL != "" && !strings.HasPrefix(g.SupportURL, "https://"):
+		return errors.New("support_url must be an https:// link, like https://t.me/your_support")
 	case len(g.RemindDays) == 0:
 		return errors.New("remind_days needs at least one day count like 3,1")
 	}

@@ -8,7 +8,8 @@
     "watch": "bun scripts/watch.ts",
     "check:locales": "bun scripts/check-locales.ts",
     "build": "bun run check:locales && tsc -b && bun scripts/build.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "test": "bun test"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

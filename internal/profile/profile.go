@@ -23,12 +23,17 @@ type Profile struct {
 	Ledger          []LedgerEntry  `json:"ledger"`
 	Referrals       []Referral     `json:"referrals"`
 	ReferralsEarned float64        `json:"referrals_earned"`
-	RefLink         string         `json:"ref_link"`
+	// ReferralPercent is the customer's own share of a friend's payment; nil
+	// when the panel's default applies (the bot does not know it).
+	ReferralPercent *float64 `json:"ref_percent"`
+	RefLink         string   `json:"ref_link"`
 	// Currency is the base currency every amount is in (the WebApp formats with it).
 	Currency string `json:"currency"`
 	IsAdmin  bool   `json:"is_admin"`
 	// PrimaryID is the subscription the app is built around; 0 without any.
 	PrimaryID int `json:"primary_id"`
+	// SupportURL is where the customer asks for help; "" when none is set.
+	SupportURL string `json:"support_url"`
 }
 
 type Subscription struct {
@@ -86,7 +91,7 @@ type Referral struct {
 func Build(c *remnactl.Customer, refLink string, mode config.PayMode) Profile {
 	p := Profile{
 		ID: c.ID, Name: c.Name, Balance: c.Balance, BalanceOwn: c.BalanceOwn, BalanceReferral: c.BalanceReferral,
-		Monthly: c.Monthly, NearestExpireAt: c.NearestExpireAt, RefLink: refLink,
+		Monthly: c.Monthly, NearestExpireAt: c.NearestExpireAt, RefLink: refLink, ReferralPercent: c.ReferralPercent,
 		Subscriptions: []Subscription{}, Ledger: []LedgerEntry{}, Referrals: []Referral{},
 	}
 	for _, s := range c.Subscriptions {

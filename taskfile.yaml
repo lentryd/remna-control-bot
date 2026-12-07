@@ -83,6 +83,7 @@ tasks:
       - go test -cover ./...
       - cd web && bun run typecheck
       - cd web && bun run check:locales
+      - cd web && bun test
 
   lint:
     desc: Tidy, format, vet and lint the Go module

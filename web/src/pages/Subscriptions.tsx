@@ -17,7 +17,7 @@ export function Subscriptions({ p }: { p: Profile }) {
             <Title order={3}>{t('nav.subscriptions')}</Title>
             {p.subscriptions.length === 0 ? (
                 <Empty
-                    action={{ label: t('overview.tariffs'), onClick: () => navigate('/tariffs') }}
+                    action={{ label: t('overview.start_button'), onClick: () => navigate('/tariffs') }}
                     hint={t('empty.subs_hint')}
                     icon={<IconPackage />}
                     title={t('empty.subs')}

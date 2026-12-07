@@ -52,6 +52,7 @@ const enabled: Field = { name: 'enabled', labelKey: 'settings.enabled', kind: 'b
 export const GENERAL: SectionDef = section('general', (s) => [
     { ...fld(s, 'mode', { kind: 'segmented', group: 'groups.bot' }), options: [opt(s, 'mode', 'closed', true), opt(s, 'mode', 'open', true)] },
     fld(s, 'base_currency', { kind: 'text', group: 'groups.bot', maxLength: 3, hint: true }),
+    fld(s, 'support_url', { kind: 'text', group: 'groups.bot', hint: true }),
     { ...fld(s, 'pay_mode', { kind: 'segmented', group: 'groups.balance' }), options: [opt(s, 'pay_mode', 'mixed', true), opt(s, 'pay_mode', 'referral_full', true)] },
     fld(s, 'notify_minutes', { kind: 'number', unit: true, group: 'groups.notifications', hint: true }),
     fld(s, 'traffic_alert_pct', { kind: 'number', unit: true, group: 'groups.notifications', hint: true }),

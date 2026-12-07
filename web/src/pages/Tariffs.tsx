@@ -1,16 +1,18 @@
 // Tariffs.tsx — the catalog as cards worth tapping: price up front, what's
-// included, savings for longer terms and a bright "connect" button.
+// included, savings for longer terms and a bright "choose" button.
+// ?kind=addons shows the add-ons alone.
 import { Button, Card, Group, List, Modal, SegmentedControl, Select, Stack, Text, ThemeIcon, Title } from '@mantine/core'
 import { IconBolt, IconCheck, IconDevices, IconGauge, IconGift, IconPuzzle } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 
 import { fmtBytes, fmtMoney } from '@shared/format'
 import { useProfile, useTariffs } from '../api'
-import { bestPeriod, termKey } from '../pricing'
+import { bestPeriod, roundPerMonth, termKey } from '../pricing'
 import type { Tariff } from '../types'
 import { changeCandidates, checkoutChange } from '../renew'
+import { catalog, isCurrentTariff } from '../upgrade'
 import { term } from '../term'
 import { CtaButton } from '../ui/CtaButton'
 import { Empty } from '../ui/Empty'
@@ -28,6 +30,7 @@ function TariffCard({ tf, primary }: { tf: Tariff; primary?: boolean }) {
     const [choice, setChoice] = useState<'new' | 'update'>('update')
     const [picked, setPicked] = useState<string | null>(null)
     // while the profile loads (or fails) the plain CTA stays
+    const mine = !addon && !!profile.data?.subscriptions.some((s) => isCurrentTariff(s, tf))
     const candidates = !addon && profile.data ? changeCandidates(profile.data.subscriptions, tf.id, tf.name) : []
     const newUrl = `/checkout?kind=${addon ? 'addon' : 'subscribe'}&tariff_id=${tf.id}${best ? `&term=${termKey(best.period)}` : ''}`
     const subId = candidates.find((s) => String(s.id) === picked)?.id ?? candidates[0]?.id
@@ -43,11 +46,12 @@ function TariffCard({ tf, primary }: { tf: Tariff; primary?: boolean }) {
                         {addon && <Text c="dimmed" size="xs">{t('tariffs.addon')}</Text>}
                         <Text fw={600} size="xl" truncate="end">{tf.name}</Text>
                     </Stack>
+                    {mine && <Text c="dimmed" size="sm">{t('tariffs.yours')}</Text>}
                 </Group>
 
                 <Stack gap={4}>
                     <Group align="stretch" gap={8} wrap="nowrap">
-                        <Text className={classes.price}>{fmtMoney(best ? best.perMonth : tf.monthly_price)}</Text>
+                        <Text className={classes.price}>{best ? `≈${fmtMoney(roundPerMonth(best.period.price, best.period.months, best.period.days))}` : fmtMoney(tf.monthly_price)}</Text>
                         <Stack gap={0} justify={best ? 'space-between' : 'flex-end'}>
                             {best && <OldPrice size="sm">{fmtMoney(tf.monthly_price)}</OldPrice>}
                             <Text c="dimmed">{t('tariffs.per_month')}</Text>
@@ -55,7 +59,7 @@ function TariffCard({ tf, primary }: { tf: Tariff; primary?: boolean }) {
                     </Group>
                     {best && (
                         <Text c="dimmed" size="xs">
-                            {t('tariffs.best_period', { term: term(best.period, t) })}
+                            {t('tariffs.best_total', { sum: fmtMoney(best.period.price), term: term(best.period, t) })}
                             {' · '}
                             <Text c="teal" component="span" fw={500} size="xs">{t('tariffs.saving', { sum: fmtMoney(best.saved) })}</Text>
                         </Text>
@@ -101,7 +105,7 @@ function TariffCard({ tf, primary }: { tf: Tariff; primary?: boolean }) {
                 )}
 
                 <Button fullWidth onClick={() => (candidates.length > 0 ? setChoosing(true) : navigate(newUrl))} radius="md" size="lg" variant={primary ? 'filled' : 'default'}>
-                    {t('tariffs.connect')}
+                    {addon ? t('tariffs.add') : t('tariffs.choose')}
                 </Button>
                 {candidates.length > 0 && (
                     <Modal centered onClose={() => setChoosing(false)} opened={choosing} title={tf.name}>
@@ -143,23 +147,24 @@ export function Tariffs() {
     const { t } = useTranslation()
     const q = useTariffs()
     const profile = useProfile()
+    const [params] = useSearchParams()
+    const onlyAddons = params.get('kind') === 'addons'
     if (q.isPending) return <PageSkeleton />
     const all = q.data ?? []
-    const base = all.filter((tf) => tf.kind === 'base')
+    const { base, addons } = catalog(all, onlyAddons)
     // one loud button: the first tariff the customer is not on yet
     const subs = profile.data?.subscriptions ?? []
     const offered = base.find((tf) => !subs.some((s) => s.tariff_id === tf.id)) ?? base[0]
-    const addons = all.filter((tf) => tf.kind === 'addon')
     return (
         <Stack gap="lg">
-            <Title order={3}>{t('tariffs.title')}</Title>
-            {all.length === 0 && <Empty icon={<IconBolt />} title={t('tariffs.empty')} />}
+            <Title order={3}>{onlyAddons ? t('tariffs.addons_title') : t('tariffs.title')}</Title>
+            {base.length + addons.length === 0 && <Empty icon={<IconBolt />} title={t('tariffs.empty')} />}
             {base.map((tf) => (
                 <TariffCard key={tf.id} primary={tf === offered} tf={tf} />
             ))}
             {addons.length > 0 && (
                 <>
-                    <Title mt="sm" order={4}>{t('tariffs.addons_title')}</Title>
+                    {!onlyAddons && <Title mt="sm" order={4}>{t('tariffs.addons_title')}</Title>}
                     {addons.map((tf) => (
                         <TariffCard key={tf.id} tf={tf} />
                     ))}

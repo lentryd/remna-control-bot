@@ -28,3 +28,16 @@ export function upgradesFor(s: Subscription, devicesUsed: number, tariffs: Tarif
     const complete = options.filter((tf) => (!hit.devices || moreDevices(tf)) && (!hit.traffic || moreTraffic(tf)))
     return (complete.length > 0 ? complete : options).slice(0, SUGGESTED)
 }
+
+export const isCurrentTariff = (s: Pick<Subscription, 'tariff_id' | 'tariff'>, tf: Tariff) => (s.tariff_id != null ? tf.id === s.tariff_id : tf.name === s.tariff)
+
+// Base tariffs a subscription can move to, its own one included and marked.
+export const changeOptions = (tariffs: Tariff[], s: Pick<Subscription, 'tariff_id' | 'tariff'>) =>
+    tariffs.filter((tf) => tf.kind === 'base').map((tf) => ({ tariff: tf, current: isCurrentTariff(s, tf) }))
+
+// The catalog split into plans and add-ons; onlyAddons hides the plans, for
+// "add an add-on" not to read like buying a second subscription.
+export const catalog = (all: Tariff[], onlyAddons: boolean) => ({
+    base: onlyAddons ? [] : all.filter((tf) => tf.kind === 'base'),
+    addons: all.filter((tf) => tf.kind === 'addon'),
+})

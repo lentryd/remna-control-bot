@@ -15,16 +15,19 @@ import { haptic, openExternal, tg } from '../telegram'
 import type { Order, OrderKind, OrderRequest, Period, Profile, Subscription, Tariff, TariffChange } from '../types'
 import { CtaButton } from '../ui/CtaButton'
 import { ErrorScreen } from '../ui/ErrorScreen'
+import { HelpLink } from '../ui/HelpLink'
 import { OldPrice } from '../ui/OldPrice'
 import { addonName } from '../ui/addonName'
 import { RemainingInfo, ResetInfo } from '../ui/ResetInfo'
-import { regularCost, savingPct, termCost, termKey } from '../pricing'
+import { balanceAfter, monthsCovered, newSavings, regularCost, savingPct, termCost, termKey } from '../pricing'
 import { isExpired } from '../renew'
+import { changeOptions } from '../upgrade'
 import { term } from '../term'
 import classes from './checkout.module.css'
 
 const key = termKey
 const BASE_MONTHS = [1, 3, 6, 12]
+const QUICK_AMOUNTS = [300, 500, 1000]
 const KINDS: OrderKind[] = ['renew', 'subscribe', 'addon', 'change_tariff', 'topup']
 const num = (v: string | null) => (v && Number(v) > 0 ? Number(v) : undefined)
 
@@ -63,6 +66,18 @@ function Summary({ title, toPay, label, children }: { title: string; toPay: numb
                 {children}
             </Stack>
         </Card>
+    )
+}
+
+// what is left on the balance, and why referral money was not spent
+function BalanceNote({ p, price, fromBalance }: { p: Profile; price: number; fromBalance: number }) {
+    const { t } = useTranslation()
+    const { rest, heldReferral } = balanceAfter(p, price, fromBalance)
+    return (
+        <Stack gap={2}>
+            <Text c="dimmed" size="sm">{t('checkout.balance_rest', { sum: fmtMoney(rest) })}</Text>
+            {heldReferral > 0 && <Text c="dimmed" size="sm">{t('checkout.referral_held', { sum: fmtMoney(heldReferral) })}</Text>}
+        </Stack>
     )
 }
 
@@ -349,6 +364,7 @@ export function Checkout({ p }: { p: Profile }) {
                 </Group>
                 {failNote}
                 <CtaButton fullWidth leftSection={<IconPaperclip size={20} />} loading={busy} onClick={sendReceipt} size="lg">{t('checkout.send_receipt')}</CtaButton>
+                <HelpLink label={t('help.payment_problem')} support={p.support_url} />
             </Stack>
         )
 
@@ -362,6 +378,11 @@ export function Checkout({ p }: { p: Profile }) {
     const target = tariffs.data?.find((tf) => tf.id === tariffId)
     const baseTariffs = (tariffs.data ?? []).filter((tf) => tf.kind === 'base')
     const label = (text: string) => <Text fw={600} size="sm">{text}</Text>
+    const changeOpts = sub && tariffs.data ? changeOptions(tariffs.data, sub) : []
+    // a longer term saving no more than a shorter one is not marked
+    const offs = newSavings(
+        terms.map((x) => (tariff ? savingPct(regularCost(tariff.monthly_price, x.months, x.days), termCost(tariff.monthly_price, tariff.periods ?? [], x.months, x.days)) : 0)),
+    )
     return (
         <Stack gap="lg">
             <Header />
@@ -390,29 +411,49 @@ export function Checkout({ p }: { p: Profile }) {
                     value={tariff ? String(tariff.id) : null}
                 />
             )}
-            {kind === 'change_tariff' && (
-                <Select
-                    data={baseTariffs.filter((tf) => (sub?.tariff_id != null ? tf.id !== sub.tariff_id : tf.name !== sub?.tariff)).map((tf) => ({ value: String(tf.id), label: tf.name }))}
-                    disabled={locked}
-                    label={label(t('checkout.tariff'))}
-                    onChange={(v) => {
-                        setTariffId(num(v))
-                        setMode('surcharge')
-                        setStale(false)
-                    }}
-                    radius="md"
-                    size="md"
-                    value={tariffId ? String(tariffId) : null}
-                />
+            {kind === 'change_tariff' && sub && (
+                <Stack gap={6}>
+                    {label(t('checkout.tariff'))}
+                    {tariffs.isPending ? (
+                        <Skeleton h={64} radius="md" />
+                    ) : !tariffs.data ? (
+                        <Note color="gray" icon={<IconInfoCircle size={18} />}>{t('checkout.unavailable')}</Note>
+                    ) : changeOpts.some((o) => !o.current) ? (
+                        changeOpts.map(({ tariff: tf, current: mine }) => (
+                            <UnstyledButton
+                                aria-pressed={tf.id === tariffId}
+                                className={classes.term}
+                                data-active={tf.id === tariffId || undefined}
+                                disabled={locked || mine}
+                                key={tf.id}
+                                onClick={() => {
+                                    setTariffId(tf.id)
+                                    setMode('surcharge')
+                                    setStale(false)
+                                }}
+                            >
+                                <Group justify="space-between" wrap="nowrap">
+                                    <Text fw={600}>{tf.name}</Text>
+                                    <Text c={mine ? 'dimmed' : undefined} fw={mine ? 400 : 600} size="sm">
+                                        {mine ? t('checkout.your_plan') : t('checkout.per_month', { sum: fmtMoney(tf.monthly_price) })}
+                                    </Text>
+                                </Group>
+                                {tf.description && <Text c="dimmed" size="sm">{tf.description}</Text>}
+                            </UnstyledButton>
+                        ))
+                    ) : (
+                        <Note color="gray" icon={<IconInfoCircle size={18} />}>{t('checkout.change_none')}</Note>
+                    )}
+                </Stack>
             )}
             {(kind === 'renew' || kind === 'subscribe' || kind === 'addon') && (
                 <Stack gap={6}>
                     {label(t('checkout.term'))}
                     <SimpleGrid cols={2} spacing="sm">
-                        {terms.map((x) => {
+                        {terms.map((x, i) => {
                             const price = tariff ? termCost(tariff.monthly_price, tariff.periods ?? [], x.months, x.days) : 0
                             const regular = tariff ? regularCost(tariff.monthly_price, x.months, x.days) : 0
-                            const off = savingPct(regular, price)
+                            const off = offs[i]
                             return (
                                 <UnstyledButton
                                     className={classes.term}
@@ -436,7 +477,19 @@ export function Checkout({ p }: { p: Profile }) {
                 </Stack>
             )}
             {kind === 'topup' && (
-                <NumberInput disabled={locked} label={label(t('checkout.amount'))} min={1} onChange={setAmount} radius="md" size="md" suffix={` ${currencySymbol()}`} value={amount} />
+                <Stack gap={6}>
+                    <NumberInput disabled={locked} label={label(t('checkout.amount'))} min={1} onChange={setAmount} radius="md" size="md" suffix={` ${currencySymbol()}`} value={amount} />
+                    <Group gap="xs">
+                        {QUICK_AMOUNTS.map((v) => (
+                            <Button disabled={locked} key={v} onClick={() => setAmount(v)} radius="xl" size="compact-sm" variant={Number(amount) === v ? 'light' : 'default'}>
+                                {fmtMoney(v)}
+                            </Button>
+                        ))}
+                    </Group>
+                    {monthsCovered(Number(amount) || 0, p.monthly) > 0 && (
+                        <Text c="dimmed" size="sm">{t('checkout.topup_covers', { count: monthsCovered(Number(amount) || 0, p.monthly) })}</Text>
+                    )}
+                </Stack>
             )}
             {qErr && qErr.status < 500 && (
                 <Note color="gray" icon={<IconInfoCircle size={18} />}>
@@ -473,13 +526,16 @@ export function Checkout({ p }: { p: Profile }) {
             {q && (
                 <>
                     {q.from_balance > 0 && q.to_pay <= 0 ? (
-                        <Summary label={t('checkout.balance_covers')} title={q.title} toPay={q.from_balance} />
+                        <Summary label={t('checkout.balance_covers')} title={q.title} toPay={q.from_balance}>
+                            <BalanceNote fromBalance={q.from_balance} p={p} price={q.price} />
+                        </Summary>
                     ) : (
                         <Summary title={q.title} toPay={q.to_pay}>
                             <Stack className={classes.lines} gap={6}>
                                 <Row label={t('checkout.price')} value={q.price} />
                                 {q.from_balance > 0 && <Row color="teal" label={t('checkout.from_balance')} value={-q.from_balance} />}
                             </Stack>
+                            {kind !== 'topup' && p.balance > 0 && <BalanceNote fromBalance={q.from_balance} p={p} price={q.price} />}
                         </Summary>
                     )}
                     {saved >= 0.01 && (
@@ -519,6 +575,9 @@ export function Checkout({ p }: { p: Profile }) {
                                 >
                                     {t('checkout.pay_manual')}
                                 </Button>
+                            )}
+                            {q.methods.includes('manual') && !locked && !freeChange && (
+                                <Text c="dimmed" size="sm">{t('checkout.manual_steps')}</Text>
                             )}
                             {q.methods
                                 .filter((m) => m !== 'balance' && m !== 'manual' && !(freeChange && q.methods.includes('balance')))

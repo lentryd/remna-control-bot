@@ -105,6 +105,7 @@ func TestValidation(t *testing.T) {
 		"not json":             {KeyCryptoBot, `{`},
 		"bad mode":             {KeyGeneral, `{"mode":"wide","pay_mode":"mixed","notify_minutes":60,"traffic_alert_pct":80,"remind_days":[3],"order_ttl_hours":48}`},
 		"bad currency":         {KeyGeneral, `{"mode":"open","base_currency":"rub","pay_mode":"mixed","notify_minutes":60,"traffic_alert_pct":80,"remind_days":[3],"order_ttl_hours":48}`},
+		"bad support url":      {KeyGeneral, `{"mode":"open","pay_mode":"mixed","notify_minutes":60,"traffic_alert_pct":80,"remind_days":[3],"order_ttl_hours":48,"support_url":"javascript:alert(1)"}`},
 		"stars rate":           {KeyStars, `{"enabled":true,"rate":0}`},
 		"manual without text":  {KeyManual, `{"enabled":true,"details":"  "}`},
 		"platega version":      {KeyPlatega, `{"enabled":false,"payment_method":2,"api_version":"v9"}`},
@@ -118,6 +119,12 @@ func TestValidation(t *testing.T) {
 	}
 	if s.Snapshot().YooKassa().Enabled {
 		t.Fatal("a rejected save must not change the snapshot")
+	}
+	if err := s.Put(ctx, KeyGeneral, []byte(`{"mode":"open","pay_mode":"mixed","notify_minutes":60,"traffic_alert_pct":80,"remind_days":[3],"order_ttl_hours":48,"support_url":"https://t.me/help"}`)); err != nil {
+		t.Fatalf("support url: %v", err)
+	}
+	if got := s.Snapshot().General().SupportURL; got != "https://t.me/help" {
+		t.Fatalf("support url = %q", got)
 	}
 	// A disabled provider may be saved half-filled.
 	if err := s.Put(ctx, KeyHeleket, []byte(`{"enabled":false,"merchant_id":"m"}`)); err != nil {

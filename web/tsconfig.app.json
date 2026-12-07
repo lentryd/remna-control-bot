@@ -19,5 +19,6 @@
     "types": [],
     "paths": { "@/*": ["./src/*"], "@shared/*": ["./src/shared/*"] }
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
 }

@@ -31,7 +31,8 @@ export function Referrals({ p }: { p: Profile }) {
             <SectionCard.Root gap="sm">
                 <Stack gap={4}>
                     <Text fw={600}>{t('refs.invite_title')}</Text>
-                    <Text c="dimmed" size="sm">{t('refs.pitch')}</Text>
+                    <Text c="dimmed" size="sm">{p.ref_percent != null ? t('refs.pitch_pct', { pct: p.ref_percent }) : t('refs.pitch')}</Text>
+                    <Text c="dimmed" size="sm">{t('refs.spend_hint')}</Text>
                 </Stack>
                 <Stack gap="sm">
                     <Text className={classes.link} ff="monospace" size="sm" truncate="end">
@@ -71,7 +72,7 @@ export function Referrals({ p }: { p: Profile }) {
                             label={<Text c={r.active ? undefined : 'dimmed'} inherit truncate="end">{r.name}</Text>}
                             value={
                                 <Text c={r.earned > 0 ? 'teal' : 'dimmed'} fw={600} inherit>
-                                    {r.earned > 0 ? `+${fmtMoney(r.earned)}` : '—'}
+                                    {r.earned > 0 ? `+${fmtMoney(r.earned)}` : t('refs.not_paid')}
                                 </Text>
                             }
                         />

@@ -16,6 +16,7 @@ import (
 
 	"remna-control-bot/internal/refcode"
 	"remna-control-bot/internal/remnactl"
+	"remna-control-bot/internal/settings"
 	"remna-control-bot/internal/webapp/initdata"
 )
 
@@ -183,5 +184,20 @@ func TestAuthRemembersLanguage(t *testing.T) {
 	l.fail = true // failing to remember never fails the request
 	if code, _ := get(t, d, "/bot/api/me", tmaLang(77, "ru")); code != 200 {
 		t.Fatalf("code=%d", code)
+	}
+}
+
+func TestMeSupportURL(t *testing.T) {
+	d, f := adminApp(t)
+	f.Add(remnactl.Customer{ID: 9, Name: "Bo", TelegramID: ptr(int64(4242))})
+	g := d.Settings.Snapshot().General()
+	g.SupportURL = "https://t.me/help"
+	raw, _ := json.Marshal(g)
+	if err := d.Settings.Put(context.Background(), settings.KeyGeneral, raw); err != nil {
+		t.Fatal(err)
+	}
+	_, body := get(t, d, "/bot/api/me", tma(4242))
+	if !strings.Contains(body, `"support_url":"https://t.me/help"`) {
+		t.Fatalf("me: %s", body)
 	}
 }

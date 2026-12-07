@@ -135,7 +135,8 @@
             "notify_minutes": { "label": "Check interval", "unit": "min", "hint": "How often to check traffic and deadlines. 0 — notifications are off" },
             "traffic_alert_pct": { "label": "Traffic threshold", "unit": "%", "hint": "Warn the customer once this much traffic has been used" },
             "remind_days": { "label": "Remind before", "unit": "d", "hint": "How many days before the subscription ends. Type a number and press Enter or comma" },
-            "order_ttl_hours": { "label": "Unpaid order lifetime", "unit": "h", "hint": "How many hours until an unpaid order expires" }
+            "order_ttl_hours": { "label": "Unpaid order lifetime", "unit": "h", "hint": "How many hours until an unpaid order expires" },
+            "support_url": { "label": "Support link", "hint": "Where customers ask for help, like https://t.me/your_support. Empty hides the link" }
         },
         "pay_manual": {
             "title": "Transfer with a payment receipt",

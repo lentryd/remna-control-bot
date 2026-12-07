@@ -58,6 +58,7 @@ export interface Referral {
 }
 export interface Profile {
     primary_id: number
+    support_url: string // "" when no support link is set
     id: number
     name: string
     balance: number
@@ -70,6 +71,7 @@ export interface Profile {
     referrals: Referral[]
     referrals_earned: number
     ref_link: string
+    ref_percent: number | null // the customer's own share of a friend's payment; null: the default applies
     currency: string
     is_admin: boolean
 }

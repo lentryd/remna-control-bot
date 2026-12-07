@@ -69,6 +69,8 @@ export function profile(scenario: string): Profile {
     const subs = subscriptions[scenario] ?? subscriptions.single
     return {
         primary_id: subs[0]?.id ?? 0,
+        support_url: 'https://t.me/support',
+        ref_percent: 10,
         id: 1,
         name: 'Аня',
         balance: 350,
@@ -96,7 +98,7 @@ export function profile(scenario: string): Profile {
 export const tariffs: Tariff[] = [
     { id: 1, kind: 'base', name: 'Стандарт', description: 'Для телефона и ноутбука', addon_name: '', monthly_price: 300, traffic_limit_bytes: 100 * GB, hwid_limit: 3, periods: [{ months: 3, days: 0, price: 800 }], includes: [] },
     { id: 2, kind: 'base', name: 'Семейный', description: 'На всю семью', addon_name: '', monthly_price: 600, traffic_limit_bytes: 0, hwid_limit: 8, periods: [{ months: 3, days: 0, price: 1620 }, { months: 12, days: 0, price: 6000 }], includes: [] },
-    { id: 3, kind: 'addon', name: 'Белые списки', description: 'Серверы для мобильного интернета', addon_name: 'white', monthly_price: 100, traffic_limit_bytes: 20 * GB, hwid_limit: null, periods: null, includes: [] }
+    { id: 3, kind: 'addon', name: 'Белые списки', description: 'Работает, когда мобильный оператор ограничивает интернет', addon_name: 'white', monthly_price: 100, traffic_limit_bytes: 20 * GB, hwid_limit: null, periods: null, includes: [] }
 ]
 
 export const orders: Order[] = [

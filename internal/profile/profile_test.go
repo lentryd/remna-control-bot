@@ -227,3 +227,13 @@ func TestBuildPrimaryKeepsOrder(t *testing.T) {
 		t.Fatalf("order changed: %s", ids)
 	}
 }
+
+func TestBuildReferralPercent(t *testing.T) {
+	pct := 15.0
+	if got := Build(&remnactl.Customer{ID: 1, ReferralPercent: &pct}, "", config.PayMixed).ReferralPercent; got == nil || *got != 15 {
+		t.Fatalf("own percent: %v", got)
+	}
+	if got := Build(&remnactl.Customer{ID: 1}, "", config.PayMixed).ReferralPercent; got != nil {
+		t.Fatalf("no own percent must stay unknown: %v", *got)
+	}
+}
