@@ -549,3 +549,16 @@ func TestRenewOnAnotherTariffReachesThePanel(t *testing.T) {
 		}
 	})
 }
+
+func TestOrderLegacyResultUntil(t *testing.T) {
+	s, _, _, c := setup(t)
+	o := submitted(t, s, c)
+	want := time.Date(2026, 12, 15, 15, 8, 49, 123000000, time.FixedZone("", 3*3600))
+	if _, err := s.DB.Exec("UPDATE orders SET result_until = ? WHERE id = ?", want.String(), o.ID); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.Get(t.Context(), o.ID)
+	if err != nil || got.ResultUntil == nil || !got.ResultUntil.Equal(want) {
+		t.Fatalf("order %+v, error %v", got, err)
+	}
+}

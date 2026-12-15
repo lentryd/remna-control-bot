@@ -7,6 +7,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -17,10 +18,28 @@ const cols = `id, customer_id, chat_id, kind, item_kind, item_id, tariff_id, mon
 
 type scanner interface{ Scan(dest ...any) error }
 
+type resultTime struct{ sql.NullTime }
+
+func (t *resultTime) Scan(src any) error {
+	// SQLite stored time.Time.String() with a repeated numeric zone
+	// (e.g. +0300 +0300) for panel timestamps without a zone name.
+	if raw, ok := src.(string); ok {
+		i := strings.LastIndexByte(raw, ' ')
+		if i >= 0 && len(raw)-i == 6 && strings.HasSuffix(raw[:i], raw[i:]) {
+			parsed, err := time.Parse("2006-01-02 15:04:05 -0700", raw[:i])
+			if err != nil {
+				return err
+			}
+			src = parsed
+		}
+	}
+	return t.NullTime.Scan(src)
+}
+
 func scan(r scanner) (*Order, error) {
 	var o Order
 	var received sql.NullFloat64
-	var until sql.NullTime
+	var until resultTime
 	err := r.Scan(&o.ID, &o.CustomerID, &o.ChatID, &o.Kind, &o.ItemKind, &o.ItemID, &o.TariffID, &o.Months, &o.Days, &o.Mode, &o.ExpectedDays,
 		&o.Title, &o.Price, &o.FromBalance, &o.ToPay, &received, &o.Method, &o.Status, &o.ReceiptKind, &o.ReceiptFileID,
 		&o.Comment, &o.RejectReason, &o.Admin, &o.Decision, &o.PanelPaymentID, &until, &o.Error,

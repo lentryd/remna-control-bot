@@ -126,7 +126,7 @@ func (s *Service) run(ctx context.Context, o *Order) (*Order, error) {
 	status, until, ferr := s.fulfill(ctx, o, o.Decision)
 	var u any // a typed nil pointer must reach the driver as NULL
 	if until != nil {
-		u = *until
+		u = until.UTC()
 	}
 	set := map[string]any{"panel_payment_id": o.PanelPaymentID, "result_until": u}
 	if ferr != nil {
